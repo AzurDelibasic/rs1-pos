@@ -467,6 +467,18 @@
         "OCCUPIED": "Zauzet",
         "RESERVED": "Rezervisan"
       }
+    },
+    "TABLE_ORDER": {
+      "TABLE": "Sto",
+      "ALL_CATEGORIES": "Svi",
+      "BACK": "Nazad na raspored",
+      "LOADING": "Učitavanje artikala...",
+      "ERROR_LOAD": "Greška pri učitavanju stola ili artikala.",
+      "NO_SHIFT": "Otvorite smjenu prije rada sa stolovima.",
+      "NO_PRODUCTS": "Nema aktivnih artikala sa cijenom.",
+      "ORDER_TITLE": "Narudžba",
+      "ORDER_EMPTY": "Narudžba je prazna. Ovdje će se prikazivati odabrani artikli.",
+      "TOTAL": "Ukupno"
     }
   },
   "PRODUCTS": {
@@ -479,17 +491,26 @@
     "LOADING": "Učitavanje proizvoda...",
     "NO_DATA": "Nema proizvoda za prikaz",
     "NO_DATA_FILTER": "Nema rezultata za pretragu",
+    "CATEGORY_FILTER": "Kategorija",
+    "ALL_CATEGORIES": "Sve kategorije",
+    "STATION_FILTER": "Stanica",
+    "ALL_STATIONS": "Sve stanice",
+    "STATION": {
+      "BAR": "Šank",
+      "KITCHEN": "Kuhinja"
+    },
     "TABLE": {
       "NAME": "Naziv",
       "CATEGORY": "Kategorija",
-      "PRICE": "Cijena (KM)",
-      "STOCK": "Zaliha",
+      "PRICE": "Cijena",
       "ACTIVE": "Aktivan",
-      "ACTIONS": "Akcije"
+      "ACTIONS": "Akcije",
+      "STATION": "Stanica"
     },
     "ACTIONS": {
       "EDIT_TOOLTIP": "Uredi proizvod",
-      "DELETE_TOOLTIP": "Obriši proizvod"
+      "DELETE_TOOLTIP": "Obriši proizvod",
+      "PRICES_TOOLTIP": "Cijene i historija"
     },
     "ADD": {
       "TITLE": "Dodaj Novi Proizvod",
@@ -504,17 +525,17 @@
       "NAME_PLACEHOLDER": "Unesite naziv proizvoda",
       "DESCRIPTION": "Opis",
       "DESCRIPTION_PLACEHOLDER": "Unesite opis proizvoda",
-      "PRICE": "Cijena",
+      "PRICE": "Početna cijena",
       "PRICE_PLACEHOLDER": "0.00",
       "CATEGORY": "Kategorija",
-      "STOCK": "Zaliha",
-      "STOCK_PLACEHOLDER": "0",
       "CANCEL": "Otkaži",
       "SAVE": "Sačuvaj",
       "UPDATE": "Ažuriraj",
-      "IS_ENABLED": "Aktivan (vidljiv kupcima)",
+      "IS_ENABLED": "Aktivan (vidljiv na kasi)",
       "NAME_CHECKING": "Provjera naziva...",
-      "NAME_TAKEN": "Proizvod sa ovim nazivom već postoji."
+      "NAME_TAKEN": "Proizvod sa ovim nazivom već postoji.",
+      "STATION": "Stanica pripreme",
+      "CURRENT_PRICE": "Trenutna cijena:"
     },
     "DIALOGS": {
       "DELETE_TITLE": "Brisanje Proizvoda",
@@ -546,6 +567,28 @@
       "DELETED": "Slika je obrisana.",
       "DELETE_TITLE": "Brisanje slike",
       "DELETE_MESSAGE": "Da li ste sigurni da želite obrisati sliku proizvoda?"
+    },
+    "PRICES": {
+      "TITLE": "Cijene",
+      "NEW_PRICE": "Nova cijena",
+      "PRICE": "Cijena",
+      "VALID_FROM": "Važi od",
+      "CHANGE": "Promijeni cijenu",
+      "SAVE": "Sačuvaj cijenu",
+      "CLOSE": "Zatvori",
+      "HISTORY": "Historija cijena",
+      "CHANGED_BY": "Promijenio",
+      "CURRENT": "Trenutna",
+      "SCHEDULED": "Zakazana",
+      "NO_DATA": "Artikal nema evidentiranih cijena.",
+      "SUCCESS": "Nova cijena je sačuvana.",
+      "ERROR_LOAD": "Greška pri učitavanju cijena.",
+      "VALID_FROM_DATE": "Važi od (datum)",
+      "VALID_FROM_TIME": "Vrijeme",
+      "DELETE_TOOLTIP": "Obriši zakazanu cijenu",
+      "DELETED": "Zakazana cijena je obrisana.",
+      "REPLACE_MESSAGE": "Za izabrani datum i vrijeme već postoji cijena \"{{name}}\". Da li želite obrisati staru cijenu i sačuvati novu?",
+      "DELETE_MESSAGE": "Da li ste sigurni da želite obrisati zakazanu cijenu \"{{name}}\"?"
     }
   },
   "EXCHANGE_RATES": {

@@ -10,7 +10,10 @@ import {
   UpdateProductCommand,
   CheckProductNameRequest,
   CheckProductNameResponse,
-  UploadProductImageResponse
+  UploadProductImageResponse,
+  ListProductPricesRequest,
+  ListProductPricesResponse,
+  ChangeProductPriceCommand
 } from './products-api.models';
 import { buildHttpParams } from '../../core/models/build-http-params';
 import { CreatedResponse } from '../../core/models/created-response';
@@ -75,6 +78,19 @@ export class ProductsApiService {
    */
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  listPrices(id: number, request?: ListProductPricesRequest): Observable<ListProductPricesResponse> {
+    const params = request ? buildHttpParams(request as any) : undefined;
+    return this.http.get<ListProductPricesResponse>(`${this.baseUrl}/${id}/prices`, { params });
+  }
+
+  changePrice(id: number, payload: ChangeProductPriceCommand): Observable<CreatedResponse> {
+    return this.http.post<CreatedResponse>(`${this.baseUrl}/${id}/prices`, payload);
+  }
+
+  deletePrice(id: number, priceId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}/prices/${priceId}`);
   }
 
   /**

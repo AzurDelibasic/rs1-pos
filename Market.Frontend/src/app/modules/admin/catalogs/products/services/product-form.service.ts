@@ -1,16 +1,21 @@
 import { Injectable, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import {GetProductByIdQueryDto} from '../../../../../api-services/products/products-api.models';
+import {GetProductByIdQueryDto, ProductStationType} from '../../../../../api-services/products/products-api.models';
 import {ProductsApiService} from '../../../../../api-services/products/products-api.service';
-import {AppValidators} from '../../../../../core/forms/validators';
 import {uniqueProductNameValidator} from '../validators/unique-product-name.validator';
 
 /** Tipizirana forma proizvoda (isti oblik za dodavanje i izmjenu). */
+export interface ProductPriceForm {
+  price: FormControl<number | null>;
+  validFromDate: FormControl<Date | null>;
+  validFromTime: FormControl<string>;
+}
+
 export interface ProductForm {
   name: FormControl<string>;
   description: FormControl<string>;
   price: FormControl<number | null>;
-  stockQuantity: FormControl<number | null>;
+  station: FormControl<ProductStationType>;
   categoryId: FormControl<number | null>;
   isEnabled: FormControl<boolean>;
 }
@@ -27,6 +32,12 @@ export class ProductFormService {
   /** isto kao ProductEntity.Constraints na backendu */
   readonly nameMaxLength = 150;
   readonly descriptionMaxLength = 1000;
+  readonly priceMax = 1000000;
+
+  readonly stations = [
+    { value: ProductStationType.Bar, key: 'PRODUCTS.STATION.BAR' },
+    { value: ProductStationType.Kitchen, key: 'PRODUCTS.STATION.KITCHEN' },
+  ];
 
   /**
    * Create a product form with validation.
@@ -48,20 +59,38 @@ export class ProductFormService {
         nonNullable: true,
         validators: [Validators.maxLength(this.descriptionMaxLength)]
       }),
-      price: new FormControl<number | null>(product?.price ?? null, [
-        Validators.required,
-        Validators.min(0.01),
-        Validators.max(1000000)
-      ]),
-      stockQuantity: new FormControl<number | null>(product?.stockQuantity ?? 0, [
-        Validators.required,
-        Validators.min(0),
-        AppValidators.integer
-      ]),
+      price: new FormControl<number | null>(
+        product ? product.currentPrice : null,
+        product ? [] : [Validators.required, Validators.min(0.01), Validators.max(this.priceMax)]
+      ),
+      station: new FormControl(product?.station ?? ProductStationType.Bar, {
+        nonNullable: true,
+        validators: [Validators.required]
+      }),
       categoryId: new FormControl<number | null>(product?.categoryId ?? null, [
         Validators.required
       ]),
       isEnabled: new FormControl(product?.isEnabled ?? true, { nonNullable: true })
     });
+  }
+
+  createPriceForm(): FormGroup<ProductPriceForm> {
+    return new FormGroup<ProductPriceForm>({
+      price: new FormControl<number | null>(null, [
+        Validators.required,
+        Validators.min(0.01),
+        Validators.max(this.priceMax)
+      ]),
+      validFromDate: new FormControl<Date | null>(new Date(), [Validators.required]),
+      validFromTime: new FormControl(this.currentTime(), {
+        nonNullable: true,
+        validators: [Validators.required, Validators.pattern('^([01]\\d|2[0-3]):[0-5]\\d$')]
+      })
+    });
+  }
+
+  private currentTime(): string {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   }
 }

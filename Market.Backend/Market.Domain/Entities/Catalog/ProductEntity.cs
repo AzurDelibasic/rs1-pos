@@ -17,15 +17,7 @@ public class ProductEntity : BaseEntity
     /// </summary>
     public string? Description { get; set; }
 
-    /// <summary>
-    /// Price of the product.
-    /// </summary>
-    public decimal Price { get; set; }
-
-    /// <summary>
-    /// Quantity of the product available in stock.
-    /// </summary>
-    public int StockQuantity { get; set; }
+    public ProductStationType Station { get; set; } = ProductStationType.Bar;
 
     /// <summary>
     /// Identifier of the category to which the product belongs.
@@ -47,6 +39,8 @@ public class ProductEntity : BaseEntity
     /// Set only by the image upload endpoint; the client shows it as <c>apiUrl + imageUrl</c>.
     /// </summary>
     public string? ImageUrl { get; set; }
+
+    public IReadOnlyCollection<ProductPriceEntity> Prices { get; private set; } = new List<ProductPriceEntity>();
 
     /// <summary>
     /// Single source of truth for technical/business constraints.

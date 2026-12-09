@@ -14,7 +14,7 @@ namespace Market.API.Controllers;
 public class ProductCategoriesController(ISender sender) : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize(Policy = PolicyNames.Management)]
     public async Task<ActionResult<int>> CreateProductCategory(CreateProductCategoryCommand command, CancellationToken ct)
     {
         int id = await sender.Send(command, ct);
@@ -23,7 +23,7 @@ public class ProductCategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize(Policy = PolicyNames.Management)]
     public async Task Update(int id, UpdateProductCategoryCommand command, CancellationToken ct)
     {
         // ID from the route takes precedence
@@ -33,7 +33,7 @@ public class ProductCategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize(Policy = PolicyNames.Management)]
     public async Task Delete(int id, CancellationToken ct)
     {
         await sender.Send(new DeleteProductCategoryCommand { Id = id }, ct);
@@ -55,7 +55,7 @@ public class ProductCategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id:int}/disable")]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize(Policy = PolicyNames.Management)]
     public async Task Disable(int id, CancellationToken ct)
     {
         await sender.Send(new DisableProductCategoryCommand { Id = id }, ct);
@@ -63,7 +63,7 @@ public class ProductCategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id:int}/enable")]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize(Policy = PolicyNames.Management)]
     public async Task Enable(int id, CancellationToken ct)
     {
         await sender.Send(new EnableProductCategoryCommand { Id = id }, ct);

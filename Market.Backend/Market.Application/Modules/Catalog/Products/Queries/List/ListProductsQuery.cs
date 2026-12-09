@@ -7,4 +7,8 @@ public sealed class ListProductsQuery : BasePagedQuery<ListProductsQueryDto>
 
     /// <summary>Only products of this category. (optional)</summary>
     public int? CategoryId { get; init; }
+
+    public ProductStationType? Station { get; init; }
+
+    public bool? OnlyActive { get; init; }
 }

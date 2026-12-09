@@ -55,7 +55,6 @@
 
     <!-- NAVIGATION MENU -->
     <mat-nav-list>
-      @if (auth.isAdmin()) {
       <!-- CATALOG SECTION -->
       <div class="nav-section-title">
         {{ 'ADMIN_PANEL.MENU.CATALOG' | translate }}
@@ -72,7 +71,6 @@
       </a>
 
       <mat-divider></mat-divider>
-      }
 
       <div class="nav-section-title">
         {{ 'ADMIN_PANEL.MENU.VENUE' | translate }}

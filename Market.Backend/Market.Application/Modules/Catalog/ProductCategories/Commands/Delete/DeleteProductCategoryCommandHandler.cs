@@ -6,8 +6,8 @@ public class DeleteProductCategoryCommandHandler(IAppDbContext context, IAppCurr
     public async Task<Unit> Handle(DeleteProductCategoryCommand request, CancellationToken cancellationToken)
     {
         // Defense in depth: the endpoint is already protected by the "Admin" policy.
-        if (!appCurrentUser.IsAdmin)
-            throw new MarketForbiddenException("Samo administrator može brisati kategorije.");
+        if (!appCurrentUser.IsAdmin && !appCurrentUser.IsManager)
+            throw new MarketForbiddenException("Samo administrator i menadžer mogu brisati kategorije.");
 
         var category = await context.ProductCategories
             .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);

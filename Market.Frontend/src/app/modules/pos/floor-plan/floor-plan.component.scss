@@ -362,3 +362,7 @@ $reserved-bg: #fff3e0;
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   }
 }
+
+.table-tile.clickable {
+  cursor: pointer;
+}

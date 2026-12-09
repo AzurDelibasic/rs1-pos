@@ -13,4 +13,7 @@ public static class DateTimeExtensions
         DateTimeKind.Local => value.ToUniversalTime(),
         _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
     };
+
+    public static DateTime TruncateToMinute(this DateTime value) =>
+        new(value.Ticks - value.Ticks % TimeSpan.TicksPerMinute, value.Kind);
 }

@@ -459,3 +459,19 @@ $hover-bg: rgba(73, 118, 181, 0.04);
 .pending-spinner {
   margin-right: 12px;
 }
+
+.current-price {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  .current-price-label {
+    color: #546e7a;
+  }
+
+  strong {
+    font-size: 18px;
+    color: #4976b5;
+  }
+}

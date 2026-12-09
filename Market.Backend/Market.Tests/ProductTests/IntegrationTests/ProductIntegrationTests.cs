@@ -35,7 +35,7 @@ public class ProductIntegrationTests
         {
             Name = name,
             Price = 10m,
-            StockQuantity = 5,
+            Station = 1,
             CategoryId = categories!.Items[0].Id,
             IsEnabled = isEnabled
         });

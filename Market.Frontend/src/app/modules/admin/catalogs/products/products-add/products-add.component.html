@@ -88,20 +88,16 @@
         </mat-form-field>
       </div>
 
-      <!-- Stock and Enabled Row -->
       <div class="form-row">
         <mat-form-field appearance="outline" class="half-width">
-          <mat-label>{{ 'PRODUCTS.FORM.STOCK' | translate }}</mat-label>
-          <input
-            matInput
-            type="number"
-            formControlName="stockQuantity"
-            min="0"
-            step="1"
-            [placeholder]="'PRODUCTS.FORM.STOCK_PLACEHOLDER' | translate"
-          />
-          <mat-icon matSuffix>warehouse</mat-icon>
-          <mat-error><app-fit-field-error [control]="form.controls.stockQuantity" /></mat-error>
+          <mat-label>{{ 'PRODUCTS.FORM.STATION' | translate }}</mat-label>
+          <mat-select formControlName="station">
+            @for (station of formService.stations; track station.value) {
+              <mat-option [value]="station.value">{{ station.key | translate }}</mat-option>
+            }
+          </mat-select>
+          <mat-icon matSuffix>room_service</mat-icon>
+          <mat-error><app-fit-field-error [control]="form.controls.station" /></mat-error>
         </mat-form-field>
 
         <div class="half-width checkbox-cell">

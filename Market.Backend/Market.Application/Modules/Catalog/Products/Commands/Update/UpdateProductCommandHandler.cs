@@ -31,8 +31,7 @@ public sealed class UpdateProductCommandHandler(IAppDbContext ctx)
 
         entity.Name = request.Name.Trim();
         entity.Description = request.Description?.Trim();
-        entity.Price = request.Price;
-        entity.StockQuantity = request.StockQuantity;
+        entity.Station = request.Station;
         entity.CategoryId = request.CategoryId;
         entity.IsEnabled = request.IsEnabled;
 

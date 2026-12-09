@@ -1,16 +1,18 @@
 ﻿namespace Market.Application.Modules.Catalog.Products.Queries.GetById;
 
-public class GetProductByIdQueryHandler(IAppDbContext context, IAppCurrentUser currentUser)
+public class GetProductByIdQueryHandler(IAppDbContext context, IAppCurrentUser currentUser, TimeProvider timeProvider)
     : IRequestHandler<GetProductByIdQuery, GetProductByIdQueryDto>
 {
     public async Task<GetProductByIdQueryDto> Handle(GetProductByIdQuery request, CancellationToken cancellationToken)
     {
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+
         var q = context.Products
             .Where(c => c.Id == request.Id);
 
         // Same visibility rule as the product list: only the administrator sees disabled products
         // and products in disabled categories; for everyone else they do not exist (404).
-        if (!currentUser.IsAdmin)
+        if (!currentUser.IsAdmin && !currentUser.IsManager)
         {
             q = q.Where(x => x.IsEnabled && x.Category!.IsEnabled);
         }
@@ -22,8 +24,13 @@ public class GetProductByIdQueryHandler(IAppDbContext context, IAppCurrentUser c
                 Name = x.Name,
                 IsEnabled = x.IsEnabled,
                 Description = x.Description,
-                Price = x.Price,
-                StockQuantity = x.StockQuantity,
+                CurrentPrice = x.Prices
+                    .Where(p => p.ValidFromUtc <= now)
+                    .OrderByDescending(p => p.ValidFromUtc)
+                    .ThenByDescending(p => p.Id)
+                    .Select(p => (decimal?)p.Price)
+                    .FirstOrDefault(),
+                Station = x.Station,
                 CategoryName = x.Category!.Name,
                 CategoryId = x.CategoryId,
                 ImageUrl = x.ImageUrl

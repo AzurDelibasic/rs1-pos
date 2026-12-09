@@ -467,6 +467,18 @@
         "OCCUPIED": "Occupied",
         "RESERVED": "Reserved"
       }
+    },
+    "TABLE_ORDER": {
+      "TABLE": "Table",
+      "ALL_CATEGORIES": "All",
+      "BACK": "Back to floor plan",
+      "LOADING": "Loading products...",
+      "ERROR_LOAD": "Error loading the table or products.",
+      "NO_SHIFT": "Open a shift before working with tables.",
+      "NO_PRODUCTS": "There are no active products with a price.",
+      "ORDER_TITLE": "Order",
+      "ORDER_EMPTY": "The order is empty. Selected products will be shown here.",
+      "TOTAL": "Total"
     }
   },
   "PRODUCTS": {
@@ -479,17 +491,26 @@
     "LOADING": "Loading products...",
     "NO_DATA": "No products to display",
     "NO_DATA_FILTER": "No results found for search",
+    "CATEGORY_FILTER": "Category",
+    "ALL_CATEGORIES": "All categories",
+    "STATION_FILTER": "Station",
+    "ALL_STATIONS": "All stations",
+    "STATION": {
+      "BAR": "Bar",
+      "KITCHEN": "Kitchen"
+    },
     "TABLE": {
       "NAME": "Name",
       "CATEGORY": "Category",
-      "PRICE": "Price (KM)",
-      "STOCK": "Stock",
+      "PRICE": "Price",
       "ACTIVE": "Active",
-      "ACTIONS": "Actions"
+      "ACTIONS": "Actions",
+      "STATION": "Station"
     },
     "ACTIONS": {
       "EDIT_TOOLTIP": "Edit product",
-      "DELETE_TOOLTIP": "Delete product"
+      "DELETE_TOOLTIP": "Delete product",
+      "PRICES_TOOLTIP": "Prices and history"
     },
     "ADD": {
       "TITLE": "Add New Product",
@@ -504,17 +525,17 @@
       "NAME_PLACEHOLDER": "Enter product name",
       "DESCRIPTION": "Description",
       "DESCRIPTION_PLACEHOLDER": "Enter product description",
-      "PRICE": "Price",
+      "PRICE": "Initial price",
       "PRICE_PLACEHOLDER": "0.00",
       "CATEGORY": "Category",
-      "STOCK": "Stock",
-      "STOCK_PLACEHOLDER": "0",
       "CANCEL": "Cancel",
       "SAVE": "Save",
       "UPDATE": "Update",
-      "IS_ENABLED": "Active (visible to customers)",
+      "IS_ENABLED": "Active (visible on POS)",
       "NAME_CHECKING": "Checking name...",
-      "NAME_TAKEN": "A product with this name already exists."
+      "NAME_TAKEN": "A product with this name already exists.",
+      "STATION": "Preparation station",
+      "CURRENT_PRICE": "Current price:"
     },
     "DIALOGS": {
       "DELETE_TITLE": "Delete Product",
@@ -546,6 +567,28 @@
       "DELETED": "The image was deleted.",
       "DELETE_TITLE": "Delete image",
       "DELETE_MESSAGE": "Are you sure you want to delete the product image?"
+    },
+    "PRICES": {
+      "TITLE": "Prices",
+      "NEW_PRICE": "New price",
+      "PRICE": "Price",
+      "VALID_FROM": "Valid from",
+      "CHANGE": "Change price",
+      "SAVE": "Save price",
+      "CLOSE": "Close",
+      "HISTORY": "Price history",
+      "CHANGED_BY": "Changed by",
+      "CURRENT": "Current",
+      "SCHEDULED": "Scheduled",
+      "NO_DATA": "This product has no prices.",
+      "SUCCESS": "The new price has been saved.",
+      "ERROR_LOAD": "Error loading prices.",
+      "VALID_FROM_DATE": "Valid from (date)",
+      "VALID_FROM_TIME": "Time",
+      "DELETE_TOOLTIP": "Delete scheduled price",
+      "DELETED": "The scheduled price has been deleted.",
+      "REPLACE_MESSAGE": "A price \"{{name}}\" already exists for the selected date and time. Do you want to delete the old price and save the new one?",
+      "DELETE_MESSAGE": "Are you sure you want to delete the scheduled price \"{{name}}\"?"
     }
   },
   "EXCHANGE_RATES": {

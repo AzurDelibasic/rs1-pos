@@ -4,6 +4,7 @@ import {FormGroup} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {TranslateService} from '@ngx-translate/core';
 import {forkJoin} from 'rxjs';
+import {MatDialog} from '@angular/material/dialog';
 import {ProductForm, ProductFormService} from '../services/product-form.service';
 import {BaseFormComponent} from '../../../../../core/components/base-classes/base-form-component';
 import {GetProductByIdQueryDto, UpdateProductCommand} from '../../../../../api-services/products/products-api.models';
@@ -17,6 +18,7 @@ import {
 } from '../../../../../api-services/product-categories/product-categories-api.model';
 import {allItemsPaging} from '../../../../../core/models/paging/paging-utils';
 import {applyServerErrors} from '../../../../../core/forms/server-errors';
+import {ProductPriceDialogComponent, ProductPriceDialogData} from '../product-price-dialog/product-price-dialog.component';
 
 
 @Component({
@@ -38,11 +40,13 @@ export class ProductsEditComponent
   private toaster = inject(ToasterService);
   private translate = inject(TranslateService);
   private destroyRef = inject(DestroyRef);
+  private dialog = inject(MatDialog);
 
   productId!: number;
   categories: ListProductCategoriesQueryDto[] = [];
   /** slika se mijenja odvojeno od forme (ProductImageComponent) */
   imageUrl: string | null = null;
+  currentPrice: number | null = null;
 
   ngOnInit(): void {
     this.productId = +this.route.snapshot.params['id'];
@@ -63,6 +67,7 @@ export class ProductsEditComponent
         next: ({ product, categories }) => {
           this.model = product;
           this.imageUrl = product.imageUrl;
+          this.currentPrice = product.currentPrice;
           this.categories = categories.items;
           this.form = this.formService.createProductForm(product);
           this.stopLoading();
@@ -87,9 +92,7 @@ export class ProductsEditComponent
     const command: UpdateProductCommand = {
       name: value.name.trim(),
       description: value.description.trim() || null,
-      price: value.price ?? 0,
-      // PUT traži oba polja (bez njih 400)
-      stockQuantity: value.stockQuantity ?? 0,
+      station: value.station,
       categoryId: value.categoryId ?? 0,
       isEnabled: value.isEnabled
     };
@@ -110,5 +113,32 @@ export class ProductsEditComponent
 
   onCancel(): void {
     this.router.navigate(['/admin/products']);
+  }
+
+  onChangePrice(): void {
+    const data: ProductPriceDialogData = {
+      productId: this.productId,
+      productName: this.model?.name ?? '',
+    };
+
+    const dialogRef = this.dialog.open(ProductPriceDialogComponent, {
+      width: '640px',
+      maxWidth: '95vw',
+      panelClass: 'product-price-dialog',
+      autoFocus: true,
+      disableClose: false,
+      data,
+    });
+
+    dialogRef.afterClosed().subscribe((changed: boolean) => {
+      if (changed) {
+        this.api.getById(this.productId).subscribe({
+          next: (product) => {
+            this.currentPrice = product.currentPrice;
+          },
+          error: (err) => console.error('Reload product price error:', err)
+        });
+      }
+    });
   }
 }

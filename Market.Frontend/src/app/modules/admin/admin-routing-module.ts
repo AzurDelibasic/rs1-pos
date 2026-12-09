@@ -24,28 +24,20 @@ const routes: Routes = [
       // PRODUCTS
       {
         path: 'products',
-        canActivate: [myAuthGuard],
-        data: myAuthData({ requireAdmin: true }),
         component: ProductsComponent,
       },
       {
         path: 'products/add',
-        canActivate: [myAuthGuard],
-        data: myAuthData({ requireAdmin: true }),
         component: ProductsAddComponent,
       },
       {
         path: 'products/:id/edit',
-        canActivate: [myAuthGuard],
-        data: myAuthData({ requireAdmin: true }),
         component: ProductsEditComponent,
       },
 
       // PRODUCT CATEGORIES
       {
         path: 'product-categories',
-        canActivate: [myAuthGuard],
-        data: myAuthData({ requireAdmin: true }),
         component: ProductCategoriesComponent,
       },
 
