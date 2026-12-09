@@ -1,0 +1,100 @@
+<div class="table-order">
+  <section class="menu-area">
+    <div class="menu-header">
+      <button mat-icon-button (click)="onBack()" [matTooltip]="'POS.TABLE_ORDER.BACK' | translate" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+
+      <div class="table-info">
+        @if (table) {
+          <span class="table-label">{{ 'POS.TABLE_ORDER.TABLE' | translate }} {{ table.label }}</span>
+          <span class="table-meta">
+            <mat-icon>table_restaurant</mat-icon>
+            {{ table.regionName }}
+            <mat-icon>event_seat</mat-icon>
+            {{ table.seats }}
+          </span>
+        }
+      </div>
+    </div>
+
+    @if (isLoading) {
+      <div class="state-container">
+        <mat-spinner diameter="48"></mat-spinner>
+        <p>{{ 'POS.TABLE_ORDER.LOADING' | translate }}</p>
+      </div>
+    }
+
+    @if (!isLoading && errorMessage) {
+      <div class="state-container error">
+        <mat-icon>error_outline</mat-icon>
+        <p>{{ errorMessage }}</p>
+      </div>
+    }
+
+    @if (!isLoading && !errorMessage && table) {
+      <nav class="category-bar">
+        <button
+          type="button"
+          class="category-chip"
+          [class.active]="selectedCategoryId === null"
+          (click)="onSelectCategory(null)"
+        >
+          {{ 'POS.TABLE_ORDER.ALL_CATEGORIES' | translate }}
+        </button>
+        @for (category of categories; track category.id) {
+          <button
+            type="button"
+            class="category-chip"
+            [class.active]="category.id === selectedCategoryId"
+            (click)="onSelectCategory(category.id)"
+          >
+            {{ category.name }}
+          </button>
+        }
+      </nav>
+
+      @if (categories.length === 0) {
+        <div class="state-container">
+          <mat-icon>inbox</mat-icon>
+          <p>{{ 'POS.TABLE_ORDER.NO_PRODUCTS' | translate }}</p>
+        </div>
+      } @else {
+        <div class="products-grid">
+          @for (product of visibleProducts; track product.id) {
+            <div class="product-card">
+              <div class="product-image">
+                @if (product.imageUrl | apiUrl; as src) {
+                  <img [src]="src" [alt]="product.name" loading="lazy" />
+                } @else {
+                  <mat-icon>{{ product.station === ProductStationType.Kitchen ? 'restaurant' : 'local_cafe' }}</mat-icon>
+                }
+              </div>
+              <div class="product-name">{{ product.name }}</div>
+              <div class="product-price">{{ product.currentPrice | number: '1.2-2' }} KM</div>
+            </div>
+          }
+        </div>
+      }
+    }
+  </section>
+
+  <aside class="order-panel">
+    <div class="order-header">
+      <mat-icon>receipt_long</mat-icon>
+      <h2>{{ 'POS.TABLE_ORDER.ORDER_TITLE' | translate }}</h2>
+    </div>
+
+    <div class="order-empty">
+      <mat-icon>add_shopping_cart</mat-icon>
+      <p>{{ 'POS.TABLE_ORDER.ORDER_EMPTY' | translate }}</p>
+    </div>
+
+    <div class="order-footer">
+      <div class="order-total">
+        <span>{{ 'POS.TABLE_ORDER.TOTAL' | translate }}</span>
+        <strong>{{ 0 | number: '1.2-2' }} KM</strong>
+      </div>
+    </div>
+  </aside>
+</div>

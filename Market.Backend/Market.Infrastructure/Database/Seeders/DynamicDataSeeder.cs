@@ -35,43 +35,19 @@ public static class DynamicDataSeeder
 
     private static async Task SeedProductCategoriesAsync(DatabaseContext context)
     {
-        if (!await context.ProductCategories.AnyAsync())
-        {
-            context.ProductCategories.AddRange(
-                new ProductCategoryEntity
-                {
-                    Name = "Računari",
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow
-                },
-                new ProductCategoryEntity
-                {
-                    Name = "Mobilni uređaji",
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow
-                },
-                new ProductCategoryEntity
-                {
-                    Name = "Periferija",
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow
-                },
-                new ProductCategoryEntity
-                {
-                    Name = "Komponente",
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow
-                },
-                new ProductCategoryEntity
-                {
-                    Name = "Audio oprema",
-                    IsEnabled = false,
-                    CreatedAtUtc = DateTime.UtcNow
-                }
-            );
-            await context.SaveChangesAsync();
-            Console.WriteLine("✅ Dynamic seed: product categories added.");
-        }
+        if (await context.ProductCategories.AnyAsync())
+            return;
+
+        context.ProductCategories.AddRange(
+            new ProductCategoryEntity { Name = "Kafe", IsEnabled = true, CreatedAtUtc = DateTime.UtcNow },
+            new ProductCategoryEntity { Name = "Topli napici", IsEnabled = true, CreatedAtUtc = DateTime.UtcNow },
+            new ProductCategoryEntity { Name = "Sokovi", IsEnabled = true, CreatedAtUtc = DateTime.UtcNow },
+            new ProductCategoryEntity { Name = "Pivo", IsEnabled = true, CreatedAtUtc = DateTime.UtcNow },
+            new ProductCategoryEntity { Name = "Hrana", IsEnabled = true, CreatedAtUtc = DateTime.UtcNow },
+            new ProductCategoryEntity { Name = "Kokteli", IsEnabled = false, CreatedAtUtc = DateTime.UtcNow });
+
+        await context.SaveChangesAsync();
+        Console.WriteLine("Dynamic seed: product categories added.");
     }
 
     /// <summary>
@@ -126,228 +102,93 @@ public static class DynamicDataSeeder
         };
     }
 
-    /// <summary>
-    /// Kreira demo proizvode ako ih još nema u bazi.
-    /// </summary>
     private static async Task SeedProductsAsync(DatabaseContext context)
     {
         if (await context.Products.AnyAsync())
             return;
 
-        // Učitaj kategorije
-        var categories = await context.ProductCategories
-            .Where(c => c.IsEnabled)
-            .ToListAsync();
+        var admin = await context.Users.FirstOrDefaultAsync(u => u.IsAdmin);
+        var categories = await context.ProductCategories.ToDictionaryAsync(c => c.Name);
 
-        if (!categories.Any())
-        {
-            Console.WriteLine("⚠️  No categories found. Skipping product seed.");
+        if (admin is null || categories.Count == 0)
             return;
-        }
 
-        var racunariCat = categories.FirstOrDefault(c => c.Name.Contains("Računari"));
-        var mobilniCat = categories.FirstOrDefault(c => c.Name.Contains("Mobilni"));
-        var periferijaCat = categories.FirstOrDefault(c => c.Name.Contains("Periferija"));
-        var komponenteCat = categories.FirstOrDefault(c => c.Name.Contains("Komponente"));
-
-        var products = new List<ProductEntity>();
-
-        // Računari
-        if (racunariCat != null)
+        var now = DateTime.UtcNow;
+        var items = new (string Category, string Name, string Description, decimal Price, ProductStationType Station, bool IsEnabled)[]
         {
-            products.AddRange(new[]
-            {
-                new ProductEntity
-                {
-                    Name = "Lenovo ThinkPad X1 Carbon Gen 11",
-                    Description = "14\" FHD+ IPS, Intel i7-1365U, 16GB RAM, 512GB SSD, Windows 11 Pro",
-                    Price = 2899.00m,
-                    StockQuantity = 15,
-                    CategoryId = racunariCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-20)
-                },
-                new ProductEntity
-                {
-                    Name = "Dell XPS 15 9530",
-                    Description = "15.6\" 4K OLED Touch, Intel i9-13900H, 32GB RAM, 1TB SSD, RTX 4070",
-                    Price = 3499.00m,
-                    StockQuantity = 8,
-                    CategoryId = racunariCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-18)
-                },
-                new ProductEntity
-                {
-                    Name = "HP Pavilion Gaming Desktop",
-                    Description = "AMD Ryzen 7 5700G, 16GB RAM, 512GB SSD, RTX 3060 Ti, Windows 11",
-                    Price = 1899.00m,
-                    StockQuantity = 12,
-                    CategoryId = racunariCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-15)
-                },
-                new ProductEntity
-                {
-                    Name = "ASUS ROG Zephyrus G14",
-                    Description = "14\" QHD 165Hz, AMD Ryzen 9 7940HS, 32GB RAM, 1TB SSD, RTX 4060",
-                    Price = 2699.00m,
-                    StockQuantity = 6,
-                    CategoryId = racunariCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-12)
-                }
-            });
-        }
+            ("Kafe", "Espresso", "Kratka kafa od 7 g kafe", 2.00m, ProductStationType.Bar, true),
+            ("Kafe", "Produženi espresso", "Espresso sa više vode", 2.00m, ProductStationType.Bar, true),
+            ("Kafe", "Makijato", "Espresso sa malo mlijeka i pjene", 2.20m, ProductStationType.Bar, true),
+            ("Kafe", "Kapućino", "Espresso sa toplim mlijekom i pjenom", 2.50m, ProductStationType.Bar, true),
+            ("Kafe", "Bosanska kafa", "Kuhana kafa u džezvi", 2.00m, ProductStationType.Bar, true),
+            ("Kafe", "Ledena kafa", "Espresso, sladoled i šlag", 4.00m, ProductStationType.Bar, false),
+            ("Topli napici", "Čaj", "Voćni ili biljni čaj", 2.00m, ProductStationType.Bar, true),
+            ("Topli napici", "Topla čokolada", "Gusta topla čokolada", 3.00m, ProductStationType.Bar, true),
+            ("Sokovi", "Coca-Cola 0,25", "Gazirani sok", 3.00m, ProductStationType.Bar, true),
+            ("Sokovi", "Fanta 0,25", "Gazirani sok od narandže", 3.00m, ProductStationType.Bar, true),
+            ("Sokovi", "Cedevita", "Instant napitak sa vitaminima", 2.50m, ProductStationType.Bar, true),
+            ("Sokovi", "Cijeđena narandža", "Svježe cijeđeni sok od narandže", 4.00m, ProductStationType.Bar, true),
+            ("Sokovi", "Kisela voda 0,25", "Mineralna voda", 2.50m, ProductStationType.Bar, true),
+            ("Pivo", "Sarajevsko pivo 0,5", "Flaširano pivo", 3.50m, ProductStationType.Bar, true),
+            ("Pivo", "Heineken 0,33", "Flaširano pivo", 4.00m, ProductStationType.Bar, true),
+            ("Pivo", "Točeno pivo 0,3", "Točeno svijetlo pivo", 3.00m, ProductStationType.Bar, true),
+            ("Hrana", "Ćevapi (10 kom)", "Ćevapi u somunu sa lukom", 10.00m, ProductStationType.Kitchen, true),
+            ("Hrana", "Pljeskavica", "Pljeskavica u somunu", 9.00m, ProductStationType.Kitchen, true),
+            ("Hrana", "Pomfrit", "Porcija pomfrita", 4.00m, ProductStationType.Kitchen, true),
+            ("Hrana", "Miješana salata", "Sezonska salata", 5.00m, ProductStationType.Kitchen, true),
+            ("Hrana", "Tost sendvič", "Šunka i sir", 5.00m, ProductStationType.Kitchen, true),
+        };
 
-        // Mobilni uređaji
-        if (mobilniCat != null)
+        foreach (var item in items)
         {
-            products.AddRange(new[]
+            if (!categories.TryGetValue(item.Category, out var category))
+                continue;
+
+            var product = new ProductEntity
             {
-                new ProductEntity
-                {
-                    Name = "Samsung Galaxy S24 Ultra",
-                    Description = "6.8\" AMOLED 2X, 12GB RAM, 512GB, Snapdragon 8 Gen 3, S Pen",
-                    Price = 1699.00m,
-                    StockQuantity = 25,
-                    CategoryId = mobilniCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-10)
-                },
-                new ProductEntity
-                {
-                    Name = "Apple iPhone 15 Pro Max",
-                    Description = "6.7\" Super Retina XDR, A17 Pro, 256GB, Titanium Design",
-                    Price = 1899.00m,
-                    StockQuantity = 18,
-                    CategoryId = mobilniCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-9)
-                },
-                new ProductEntity
-                {
-                    Name = "Google Pixel 8 Pro",
-                    Description = "6.7\" LTPO OLED, Google Tensor G3, 12GB RAM, 256GB",
-                    Price = 1299.00m,
-                    StockQuantity = 20,
-                    CategoryId = mobilniCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-8)
-                },
-                new ProductEntity
-                {
-                    Name = "Xiaomi 14 Pro",
-                    Description = "6.73\" AMOLED, Snapdragon 8 Gen 3, 12GB RAM, 512GB, Leica Camera",
-                    Price = 1099.00m,
-                    StockQuantity = 30,
-                    CategoryId = mobilniCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-7)
-                }
+                Name = item.Name,
+                Description = item.Description,
+                Station = item.Station,
+                CategoryId = category.Id,
+                IsEnabled = item.IsEnabled,
+                CreatedAtUtc = now.AddDays(-60)
+            };
+
+            context.Products.Add(product);
+
+            context.ProductPrices.Add(new ProductPriceEntity
+            {
+                Product = product,
+                Price = item.Name == "Espresso" ? 1.80m : item.Price,
+                ValidFromUtc = now.AddDays(-60),
+                ChangedByUserId = admin.Id
             });
+
+            if (item.Name == "Espresso")
+            {
+                context.ProductPrices.Add(new ProductPriceEntity
+                {
+                    Product = product,
+                    Price = item.Price,
+                    ValidFromUtc = now.AddDays(-20),
+                    ChangedByUserId = admin.Id
+                });
+            }
+
+            if (item.Name == "Kapućino")
+            {
+                context.ProductPrices.Add(new ProductPriceEntity
+                {
+                    Product = product,
+                    Price = 2.80m,
+                    ValidFromUtc = now.Date.AddDays(7),
+                    ChangedByUserId = admin.Id
+                });
+            }
         }
 
-        // Periferija
-        if (periferijaCat != null)
-        {
-            products.AddRange(new[]
-            {
-                new ProductEntity
-                {
-                    Name = "Logitech MX Master 3S",
-                    Description = "Wireless Performance Mouse, 8K DPI, USB-C, Bluetooth",
-                    Price = 149.00m,
-                    StockQuantity = 50,
-                    CategoryId = periferijaCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-6)
-                },
-                new ProductEntity
-                {
-                    Name = "Keychron K8 Pro Mechanical Keyboard",
-                    Description = "Wireless TKL, Hot-swappable, RGB Backlight, Gateron Switch",
-                    Price = 189.00m,
-                    StockQuantity = 35,
-                    CategoryId = periferijaCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-5)
-                },
-                new ProductEntity
-                {
-                    Name = "Dell UltraSharp U2723DE",
-                    Description = "27\" QHD IPS Monitor, USB-C Hub, 90W Power Delivery",
-                    Price = 749.00m,
-                    StockQuantity = 22,
-                    CategoryId = periferijaCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-4)
-                },
-                new ProductEntity
-                {
-                    Name = "Blue Yeti USB Microphone",
-                    Description = "Professional USB Condenser Microphone, Multiple Patterns",
-                    Price = 169.00m,
-                    StockQuantity = 40,
-                    CategoryId = periferijaCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-3)
-                }
-            });
-        }
-
-        // Komponente
-        if (komponenteCat != null)
-        {
-            products.AddRange(new[]
-            {
-                new ProductEntity
-                {
-                    Name = "AMD Ryzen 9 7950X",
-                    Description = "16-Core, 32-Thread Desktop Processor, 5.7 GHz Max Boost",
-                    Price = 899.00m,
-                    StockQuantity = 15,
-                    CategoryId = komponenteCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-2)
-                },
-                new ProductEntity
-                {
-                    Name = "NVIDIA GeForce RTX 4080",
-                    Description = "16GB GDDR6X, Ray Tracing, DLSS 3, Ada Lovelace Architecture",
-                    Price = 1899.00m,
-                    StockQuantity = 10,
-                    CategoryId = komponenteCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-1)
-                },
-                new ProductEntity
-                {
-                    Name = "Corsair Vengeance DDR5 32GB",
-                    Description = "2x16GB DDR5-6000 CL30, Intel XMP 3.0, AMD EXPO",
-                    Price = 249.00m,
-                    StockQuantity = 45,
-                    CategoryId = komponenteCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow
-                },
-                new ProductEntity
-                {
-                    Name = "Samsung 990 PRO NVMe SSD 2TB",
-                    Description = "PCIe 4.0, 7450/6900 MB/s Read/Write, V-NAND Technology",
-                    Price = 299.00m,
-                    StockQuantity = 38,
-                    CategoryId = komponenteCat.Id,
-                    IsEnabled = true,
-                    CreatedAtUtc = DateTime.UtcNow
-                }
-            });
-        }
-
-        context.Products.AddRange(products);
         await context.SaveChangesAsync();
-
-        Console.WriteLine($"✅ Dynamic seed: {products.Count} products added.");
+        Console.WriteLine("Dynamic seed: products and prices added.");
     }
 
     /// <summary>

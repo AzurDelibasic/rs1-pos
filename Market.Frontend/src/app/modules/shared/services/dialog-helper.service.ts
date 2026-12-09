@@ -260,6 +260,22 @@ export class DialogHelperService {
     }
   };
 
+  productPrice = {
+    confirmReplace: (oldPrice: string) => {
+      return this.confirmDelete(
+        oldPrice,
+        'PRODUCTS.PRICES.REPLACE_MESSAGE'
+      );
+    },
+
+    confirmDelete: (price: string) => {
+      return this.confirmDelete(
+        price,
+        'PRODUCTS.PRICES.DELETE_MESSAGE'
+      );
+    }
+  };
+
   country = {
     confirmDelete: (countryName: string) => {
       return this.confirmDelete(

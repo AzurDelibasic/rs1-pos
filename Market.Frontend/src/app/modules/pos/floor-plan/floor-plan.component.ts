@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { BaseComponent } from '../../../core/components/base-classes/base-component';
 import { FloorPlanApiService } from '../../../api-services/floor-plan/floor-plan-api.service';
@@ -35,6 +36,7 @@ export class FloorPlanComponent extends BaseComponent implements OnInit {
   private api = inject(FloorPlanApiService);
   private shiftsApi = inject(ShiftsApiService);
   private dialog = inject(MatDialog);
+  private router = inject(Router);
   private toaster = inject(ToasterService);
   private translate = inject(TranslateService);
   private currentUser = inject(CurrentUserService);
@@ -197,6 +199,10 @@ export class FloorPlanComponent extends BaseComponent implements OnInit {
         console.error('Load floor plan error:', err);
       },
     });
+  }
+
+  onOpenTable(tableId: number): void {
+    this.router.navigate(['/pos/tables', tableId]);
   }
 
   statusOf(status: TableStatusType) {

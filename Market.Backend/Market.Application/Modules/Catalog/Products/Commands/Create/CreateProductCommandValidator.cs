@@ -21,10 +21,12 @@ public sealed class CreateProductCommandValidator : AbstractValidator<CreateProd
             .MaximumLength(ProductEntity.Constraints.DescriptionMaxLength).WithMessage($"Opis može imati najviše {ProductEntity.Constraints.DescriptionMaxLength} znakova.");
 
         RuleFor(x => x.Price)
-            .GreaterThanOrEqualTo(0).WithMessage("Cijena ne može biti negativna.");
+            .GreaterThan(0).WithMessage("Cijena mora biti veća od 0.")
+            .LessThanOrEqualTo(ProductPriceEntity.Constraints.PriceMax)
+            .WithMessage($"Cijena može biti najviše {ProductPriceEntity.Constraints.PriceMax}.");
 
-        RuleFor(x => x.StockQuantity)
-            .GreaterThanOrEqualTo(0).WithMessage("Količina na stanju ne može biti negativna.");
+        RuleFor(x => x.Station)
+            .IsInEnum().WithMessage("Nepoznata stanica pripreme.");
 
         RuleFor(x => x.CategoryId)
             .GreaterThan(0).WithMessage("Kategorija je obavezna.");

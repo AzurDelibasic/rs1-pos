@@ -1,0 +1,99 @@
+<h2 mat-dialog-title>
+  {{ 'PRODUCTS.PRICES.TITLE' | translate }}: {{ data.productName }}
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="price-form">
+    @if (errorMessage) {
+      <div class="error-banner">
+        <mat-icon>error</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <div class="price-form-row">
+      <mat-form-field appearance="outline" class="price-field">
+        <mat-label>{{ 'PRODUCTS.PRICES.NEW_PRICE' | translate }}</mat-label>
+        <input matInput type="number" min="0.01" step="0.01" formControlName="price" autocomplete="off" />
+        <span matTextSuffix>&nbsp;KM</span>
+        <mat-error><app-fit-field-error [control]="form.controls.price" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="date-field">
+        <mat-label>{{ 'PRODUCTS.PRICES.VALID_FROM_DATE' | translate }}</mat-label>
+        <input matInput [matDatepicker]="validFromPicker" [min]="today" formControlName="validFromDate" />
+        <mat-datepicker-toggle matIconSuffix [for]="validFromPicker"></mat-datepicker-toggle>
+        <mat-datepicker #validFromPicker></mat-datepicker>
+        <mat-error><app-fit-field-error [control]="form.controls.validFromDate" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="time-field">
+        <mat-label>{{ 'PRODUCTS.PRICES.VALID_FROM_TIME' | translate }}</mat-label>
+        <input matInput type="time" formControlName="validFromTime" />
+        <mat-error><app-fit-field-error [control]="form.controls.validFromTime" /></mat-error>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" type="submit" class="save-button" [disabled]="form.invalid || isSaving">
+        @if (isSaving) {
+          <mat-spinner diameter="20"></mat-spinner>
+        } @else {
+          <mat-icon>save</mat-icon>
+        }
+        {{ 'PRODUCTS.PRICES.SAVE' | translate }}
+      </button>
+    </div>
+  </form>
+
+  <h3 class="history-title">{{ 'PRODUCTS.PRICES.HISTORY' | translate }}</h3>
+
+  @if (isLoading) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else if (prices.length === 0) {
+    <p class="no-prices">{{ 'PRODUCTS.PRICES.NO_DATA' | translate }}</p>
+  } @else {
+    <table class="history-table">
+      <thead>
+        <tr>
+          <th>{{ 'PRODUCTS.PRICES.VALID_FROM' | translate }}</th>
+          <th>{{ 'PRODUCTS.PRICES.PRICE' | translate }}</th>
+          <th>{{ 'PRODUCTS.PRICES.CHANGED_BY' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (price of prices; track price.id) {
+          <tr [class.current-row]="price.isCurrent">
+            <td>{{ price.validFromUtc | date: 'dd.MM.yyyy HH:mm' }}</td>
+            <td class="price-cell">{{ price.price | number: '1.2-2' }} KM</td>
+            <td>{{ price.changedByUserFullName }}</td>
+            <td class="status-cell">
+              @if (price.isCurrent) {
+                <span class="badge current">{{ 'PRODUCTS.PRICES.CURRENT' | translate }}</span>
+              } @else if (price.isScheduled) {
+                <span class="badge scheduled">{{ 'PRODUCTS.PRICES.SCHEDULED' | translate }}</span>
+                <button
+                  mat-icon-button
+                  type="button"
+                  color="warn"
+                  (click)="onDeletePrice(price)"
+                  [matTooltip]="'PRODUCTS.PRICES.DELETE_TOOLTIP' | translate"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onClose()" [disabled]="isSaving">
+    <mat-icon>close</mat-icon>
+    {{ 'PRODUCTS.PRICES.CLOSE' | translate }}
+  </button>
+</mat-dialog-actions>

@@ -1,10 +1,13 @@
 ﻿namespace Market.Application.Modules.Catalog.Products.Commands.Create;
 
-public class CreateProductCommandHandler(IAppDbContext ctx)
+public class CreateProductCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser, TimeProvider timeProvider)
     : IRequestHandler<CreateProductCommand, int>
 {
     public async Task<int> Handle(CreateProductCommand request, CancellationToken ct)
     {
+        var userId = currentUser.UserId
+            ?? throw new MarketUnauthorizedException("Korisnik nije prijavljen.");
+
         // Input format (required name, lengths, price, stock) and the unique name
         // are checked by CreateProductCommandValidator.
         var productCategory = await ctx.ProductCategories
@@ -26,13 +29,21 @@ public class CreateProductCommandHandler(IAppDbContext ctx)
         {
             Name = request.Name.Trim(),
             Description = request.Description?.Trim(),
-            Price = request.Price,
-            StockQuantity = request.StockQuantity,
+            Station = request.Station,
             CategoryId = request.CategoryId,
             IsEnabled = request.IsEnabled
         };
 
         ctx.Products.Add(product);
+
+        ctx.ProductPrices.Add(new ProductPriceEntity
+        {
+            Product = product,
+            Price = request.Price,
+            ValidFromUtc = timeProvider.GetUtcNow().UtcDateTime.TruncateToMinute(),
+            ChangedByUserId = userId
+        });
+
         await ctx.SaveChangesAsync(ct);
 
         return product.Id;

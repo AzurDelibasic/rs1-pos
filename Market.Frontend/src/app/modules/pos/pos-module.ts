@@ -6,12 +6,14 @@ import { AccountModule } from '../account/account-module';
 import { PosLayoutComponent } from './pos-layout/pos-layout.component';
 import { FloorPlanComponent } from './floor-plan/floor-plan.component';
 import { OpenShiftDialogComponent } from './open-shift-dialog/open-shift-dialog.component';
+import { TableOrderComponent } from './table-order/table-order.component';
 
 @NgModule({
   declarations: [
     PosLayoutComponent,
     FloorPlanComponent,
     OpenShiftDialogComponent,
+    TableOrderComponent,
   ],
   imports: [
     PosRoutingModule,

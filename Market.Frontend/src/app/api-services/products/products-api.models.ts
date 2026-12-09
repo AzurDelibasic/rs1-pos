@@ -1,6 +1,11 @@
 import { PageResult } from '../../core/models/paging/page-result';
 import { BasePagedQuery } from '../../core/models/paging/base-paged-query';
 
+export enum ProductStationType {
+  Bar = 1,
+  Kitchen = 2,
+}
+
 // === QUERIES (READ) ===
 
 /**
@@ -14,6 +19,8 @@ export class ListProductsRequest extends BasePagedQuery {
   /** pretraga po nazivu */
   search?: string | null;
   categoryId?: number | null;
+  station?: ProductStationType | null;
+  onlyActive?: boolean | null;
 }
 
 /**
@@ -24,9 +31,10 @@ export interface ListProductsQueryDto {
   id: number;
   name: string;
   description?: string | null;
-  /** cijena u KM (bazna valuta) */
-  price: number;
-  stockQuantity: number;
+  /** trenutna cijena u KM (bazna valuta); null ako artikal nema cijenu */
+  currentPrice: number | null;
+  station: ProductStationType;
+  categoryId: number;
   categoryName: string;
   isEnabled: boolean;
   /** relativna putanja, npr. "/uploads/products/{guid}.webp" (prikaz: pipe apiUrl) ili null */
@@ -41,8 +49,8 @@ export interface GetProductByIdQueryDto {
   id: number;
   name: string;
   description?: string | null;
-  price: number;
-  stockQuantity: number;
+  currentPrice: number | null;
+  station: ProductStationType;
   categoryName: string;
   categoryId: number;
   isEnabled: boolean;
@@ -91,8 +99,7 @@ export interface CreateProductCommand {
   name: string;
   description?: string | null;
   price: number;
-  /** cijeli broj ≥ 0 */
-  stockQuantity: number;
+  station: ProductStationType;
   categoryId: number;
   isEnabled: boolean;
 }
@@ -104,9 +111,26 @@ export interface CreateProductCommand {
 export interface UpdateProductCommand {
   name: string;
   description?: string | null;
-  price: number;
-  /** cijeli broj ≥ 0 */
-  stockQuantity: number;
+  station: ProductStationType;
   categoryId: number;
   isEnabled: boolean;
+}
+
+export class ListProductPricesRequest extends BasePagedQuery {
+}
+
+export interface ListProductPricesQueryDto {
+  id: number;
+  price: number;
+  validFromUtc: string;
+  changedByUserFullName: string;
+  isCurrent: boolean;
+  isScheduled: boolean;
+}
+
+export type ListProductPricesResponse = PageResult<ListProductPricesQueryDto>;
+
+export interface ChangeProductPriceCommand {
+  price: number;
+  validFromUtc: string | null;
 }

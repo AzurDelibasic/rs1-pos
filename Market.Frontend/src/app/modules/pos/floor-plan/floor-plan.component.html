@@ -132,7 +132,7 @@
       } @else {
       <div class="tables-grid">
         @for (table of region.tables; track table.id) {
-        <div class="table-tile {{ statusOf(table.status).cssClass }}">
+        <div class="table-tile clickable {{ statusOf(table.status).cssClass }}" (click)="onOpenTable(table.id)">
           <div class="table-label">{{ table.label }}</div>
           <div class="table-seats">
             <mat-icon>event_seat</mat-icon>

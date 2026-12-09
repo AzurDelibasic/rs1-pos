@@ -59,7 +59,7 @@ export class ProductsAddComponent
       name: value.name.trim(),
       description: value.description.trim() || null,
       price: value.price ?? 0,
-      stockQuantity: value.stockQuantity ?? 0,
+      station: value.station,
       categoryId: value.categoryId ?? 0,
       isEnabled: value.isEnabled
     };

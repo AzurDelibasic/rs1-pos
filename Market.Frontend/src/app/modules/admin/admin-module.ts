@@ -12,6 +12,7 @@ import {
 import {SharedModule} from '../shared/shared-module';
 import {AccountModule} from '../account/account-module';
 import { ProductImageComponent } from './catalogs/products/product-image/product-image.component';
+import { ProductPriceDialogComponent } from './catalogs/products/product-price-dialog/product-price-dialog.component';
 import { ExchangeRatesComponent } from './finance/exchange-rates/exchange-rates.component';
 import { AdminSettingsComponent } from './admin-settings/admin-settings.component';
 import { RegionUpsertComponent } from './venue/regions/region-upsert/region-upsert.component';
@@ -34,6 +35,7 @@ import { CountriesComponent } from './settings/countries/countries.component';
     ProductCategoriesComponent,
     ProductCategoryUpsertComponent,
     ProductImageComponent,
+    ProductPriceDialogComponent,
     ExchangeRatesComponent,
     AdminSettingsComponent,
     RegionUpsertComponent,

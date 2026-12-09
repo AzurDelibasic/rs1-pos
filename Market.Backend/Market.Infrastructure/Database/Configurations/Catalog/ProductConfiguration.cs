@@ -17,11 +17,7 @@ public class ProductConfiguration : IEntityTypeConfiguration<ProductEntity>
             .HasMaxLength(ProductEntity.Constraints.DescriptionMaxLength);
 
         builder
-            .Property(x => x.Price)
-            .HasPrecision(18, 2);
-
-        builder
-            .Property(x => x.StockQuantity)
+            .Property(x => x.Station)
             .IsRequired();
 
         builder

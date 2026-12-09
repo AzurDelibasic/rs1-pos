@@ -6,6 +6,9 @@ using Market.Application.Modules.Catalog.Products.Commands.Delete;
 using Market.Application.Modules.Catalog.Products.Commands.Image.Delete;
 using Market.Application.Modules.Catalog.Products.Commands.Image.Upload;
 using Market.Application.Modules.Catalog.Products.Commands.Update;
+using Market.Application.Modules.Catalog.Products.Commands.Prices.Change;
+using Market.Application.Modules.Catalog.Products.Commands.Prices.Delete;
+using Market.Application.Modules.Catalog.Products.Queries.Prices;
 using Market.Shared.Constants;
 
 namespace Market.API.Controllers;
@@ -15,7 +18,7 @@ namespace Market.API.Controllers;
 public class ProductsController(ISender sender) : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize(Policy = PolicyNames.Management)]
     public async Task<ActionResult<int>> Create(CreateProductCommand command, CancellationToken ct)
     {
         int id = await sender.Send(command, ct);
@@ -24,7 +27,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize(Policy = PolicyNames.Management)]
     public async Task Update(int id, UpdateProductCommand command, CancellationToken ct)
     {
         // ID from the route takes precedence
@@ -34,7 +37,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize(Policy = PolicyNames.Management)]
     public async Task Delete(int id, CancellationToken ct)
     {
         await sender.Send(new DeleteProductCommand { Id = id }, ct);
@@ -61,8 +64,32 @@ public class ProductsController(ISender sender) : ControllerBase
     /// Is the product name still free? <c>GET /Products/name-available?name=...&amp;excludeId=5</c>
     /// (excludeId = the product being edited). Create/Update check the same rule again.
     /// </summary>
+    [HttpPost("{id:int}/prices")]
+    [Authorize(Policy = PolicyNames.Management)]
+    public async Task<ActionResult<int>> ChangePrice(int id, ChangeProductPriceCommand command, CancellationToken ct)
+    {
+        command.ProductId = id;
+        int priceId = await sender.Send(command, ct);
+        return CreatedAtAction(nameof(ListPrices), new { id }, new { id = priceId });
+    }
+
+    [HttpDelete("{id:int}/prices/{priceId:int}")]
+    [Authorize(Policy = PolicyNames.Management)]
+    public async Task DeletePrice(int id, int priceId, CancellationToken ct)
+    {
+        await sender.Send(new DeleteProductPriceCommand { ProductId = id, PriceId = priceId }, ct);
+    }
+
+    [HttpGet("{id:int}/prices")]
+    [Authorize(Policy = PolicyNames.Management)]
+    public async Task<PageResult<ListProductPricesQueryDto>> ListPrices(int id, [FromQuery] ListProductPricesQuery query, CancellationToken ct)
+    {
+        query.ProductId = id;
+        return await sender.Send(query, ct);
+    }
+
     [HttpGet("name-available")]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize(Policy = PolicyNames.Management)]
     public async Task<CheckProductNameAvailabilityQueryDto> NameAvailable([FromQuery] CheckProductNameAvailabilityQuery query, CancellationToken ct)
     {
         var result = await sender.Send(query, ct);
@@ -74,7 +101,7 @@ public class ProductsController(ISender sender) : ControllerBase
     /// (JPEG, PNG or WEBP, at most 2 MB). The previous image is deleted.
     /// </summary>
     [HttpPost("{id:int}/image")]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize(Policy = PolicyNames.Management)]
     [RequestSizeLimit(UploadProductImageCommand.MaxRequestSizeBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = UploadProductImageCommand.MaxRequestSizeBytes)]
     public async Task<UploadProductImageCommandDto> UploadImage(int id, IFormFile? file, CancellationToken ct)
@@ -93,7 +120,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{id:int}/image")]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize(Policy = PolicyNames.Management)]
     public async Task DeleteImage(int id, CancellationToken ct)
     {
         await sender.Send(new DeleteProductImageCommand { Id = id }, ct);
