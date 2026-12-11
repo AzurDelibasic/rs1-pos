@@ -20,4 +20,8 @@ public sealed class GetFloorPlanQueryDtoTable
     public required string Label { get; init; }
     public required int Seats { get; init; }
     public required TableStatusType Status { get; init; }
+    public int? OrderId { get; init; }
+    public string? WaiterFullName { get; init; }
+    public decimal? OrderTotal { get; init; }
+    public required bool IsMine { get; init; }
 }

@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Entities.Finance;
+using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Settings;
 using Market.Domain.Entities.Shifts;
 using Market.Domain.Entities.Venue;
@@ -26,6 +27,9 @@ public interface IAppDbContext
 
     DbSet<CountryEntity> Countries { get; }
     DbSet<AppSettingsEntity> AppSettings { get; }
+
+    DbSet<OrderEntity> Orders { get; }
+    DbSet<OrderItemEntity> OrderItems { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

@@ -1,3 +1,5 @@
+using Market.Domain.Entities.Sales;
+
 namespace Market.Application.Modules.Venue.Tables.Commands.Status.Deactivate;
 
 public sealed class DeactivateTableCommandHandler(IAppDbContext ctx)
@@ -11,11 +13,20 @@ public sealed class DeactivateTableCommandHandler(IAppDbContext ctx)
         if (entity is null)
             throw new MarketNotFoundException($"Sto (ID={request.Id}) nije pronađen.");
 
-        if (entity.IsActive)
+        if (!entity.IsActive) return Unit.Value;
+
+        var hasOpenOrder = await ctx.Orders
+            .AnyAsync(o => o.TableId == entity.Id && o.Status == OrderStatusType.Open, ct);
+
+        if (hasOpenOrder)
         {
-            entity.IsActive = false;
-            await ctx.SaveChangesAsync(ct);
+            throw new MarketBusinessRuleException("table.deactivate.blocked.openOrder",
+                $"Sto {entity.Label} se ne može deaktivirati dok ima otvorenu narudžbu.");
         }
+
+        entity.IsActive = false;
+
+        await ctx.SaveChangesAsync(ct);
 
         return Unit.Value;
     }

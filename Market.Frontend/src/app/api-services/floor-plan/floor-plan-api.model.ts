@@ -19,4 +19,8 @@ export interface GetFloorPlanQueryDtoTable {
   label: string;
   seats: number;
   status: TableStatusType;
+  orderId: number | null;
+  waiterFullName: string | null;
+  orderTotal: number | null;
+  isMine: boolean;
 }

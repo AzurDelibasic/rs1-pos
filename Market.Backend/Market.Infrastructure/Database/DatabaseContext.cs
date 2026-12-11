@@ -1,5 +1,6 @@
 ﻿using Market.Application.Abstractions;
 using Market.Domain.Entities.Finance;
+using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Settings;
 using Market.Domain.Entities.Shifts;
 using Market.Domain.Entities.Venue;
@@ -23,6 +24,8 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<ShiftEntity> Shifts => Set<ShiftEntity>();
     public DbSet<CountryEntity> Countries => Set<CountryEntity>();
     public DbSet<AppSettingsEntity> AppSettings => Set<AppSettingsEntity>();
+    public DbSet<OrderEntity> Orders => Set<OrderEntity>();
+    public DbSet<OrderItemEntity> OrderItems => Set<OrderItemEntity>();
 
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)

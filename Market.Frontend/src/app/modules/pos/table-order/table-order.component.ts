@@ -2,7 +2,8 @@ import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { forkJoin, of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { forkJoin, Observable, of } from 'rxjs';
 import { BaseComponent } from '../../../core/components/base-classes/base-component';
 import { TablesApiService } from '../../../api-services/tables/tables-api.service';
 import { GetTableByIdQueryDto } from '../../../api-services/tables/tables-api.model';
@@ -17,6 +18,20 @@ import { ShiftsApiService } from '../../../api-services/shifts/shifts-api.servic
 import { CurrentUserService } from '../../../core/services/auth/current-user.service';
 import { ToasterService } from '../../../core/services/toaster.service';
 import { allItemsPaging } from '../../../core/models/paging/paging-utils';
+import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
+import { OrdersApiService } from '../../../api-services/orders/orders-api.service';
+import {
+  GetTableOrderQueryDto,
+  GetTableOrderQueryDtoItem,
+  OrderItemStatusType
+} from '../../../api-services/orders/orders-api.model';
+
+export interface OrderRound {
+  number: number | null;
+  sentAtUtc: string | null;
+  items: GetTableOrderQueryDtoItem[];
+  total: number;
+}
 
 @Component({
   selector: 'app-table-order',
@@ -31,12 +46,14 @@ export class TableOrderComponent extends BaseComponent implements OnInit {
   private categoriesApi = inject(ProductCategoriesApiService);
   private productsApi = inject(ProductsApiService);
   private shiftsApi = inject(ShiftsApiService);
+  private ordersApi = inject(OrdersApiService);
   private currentUser = inject(CurrentUserService);
   private toaster = inject(ToasterService);
   private translate = inject(TranslateService);
   private destroyRef = inject(DestroyRef);
 
   readonly ProductStationType = ProductStationType;
+  readonly OrderItemStatusType = OrderItemStatusType;
   readonly isWaiter =
     this.currentUser.isEmployee() && !this.currentUser.isAdmin() && !this.currentUser.isManager();
 
@@ -44,10 +61,14 @@ export class TableOrderComponent extends BaseComponent implements OnInit {
   categories: ListProductCategoriesQueryDto[] = [];
   selectedCategoryId: number | null = null;
   private products: ListProductsQueryDto[] = [];
+  private tableId = 0;
+  order: GetTableOrderQueryDto | null = null;
+  expandedRounds = new Set<number>();
+  isBusy = false;
 
   ngOnInit(): void {
-    const tableId = +this.route.snapshot.params['tableId'];
-    this.loadData(tableId);
+    this.tableId = +this.route.snapshot.params['tableId'];
+    this.loadData(this.tableId);
   }
 
   private loadData(tableId: number): void {
@@ -58,10 +79,11 @@ export class TableOrderComponent extends BaseComponent implements OnInit {
       table: this.tablesApi.getById(tableId),
       categories: this.categoriesApi.list({ onlyEnabled: true, paging: allItemsPaging }),
       products: this.productsApi.list({ onlyActive: true, paging: allItemsPaging }),
+      order: this.ordersApi.getByTable(tableId),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ shift, table, categories, products }) => {
+        next: ({ shift, table, categories, products, order }) => {
           if (this.isWaiter && !shift) {
             this.toaster.error(this.translate.instant('POS.TABLE_ORDER.NO_SHIFT'));
             this.router.navigate(['/pos/floor-plan']);
@@ -69,6 +91,7 @@ export class TableOrderComponent extends BaseComponent implements OnInit {
           }
 
           this.table = table;
+          this.order = order;
           this.products = products.items.filter(p => p.currentPrice !== null);
           this.categories = categories.items.filter(c =>
             this.products.some(p => p.categoryId === c.id)
@@ -76,7 +99,12 @@ export class TableOrderComponent extends BaseComponent implements OnInit {
           this.selectedCategoryId = null;
           this.stopLoading();
         },
-        error: (err) => {
+        error: (err: HttpErrorResponse) => {
+          if (err.status === 403) {
+            this.toaster.error(getErrorMessage(err));
+            this.router.navigate(['/pos/floor-plan']);
+            return;
+          }
           this.stopLoading(this.translate.instant('POS.TABLE_ORDER.ERROR_LOAD'));
           console.error('Load table order error:', err);
         },
@@ -96,5 +124,132 @@ export class TableOrderComponent extends BaseComponent implements OnInit {
 
   onBack(): void {
     this.router.navigate(['/pos/floor-plan']);
+  }
+
+  get rounds(): OrderRound[] {
+    if (!this.order) {
+      return [];
+    }
+
+    const sent = this.order.items.filter(i => i.status === OrderItemStatusType.Sent && i.roundNumber !== null);
+    const numbers = [...new Set(sent.map(i => i.roundNumber as number))].sort((a, b) => a - b);
+
+    const rounds: OrderRound[] = numbers.map(number => {
+      const items = sent.filter(i => i.roundNumber === number);
+      return { number, sentAtUtc: items[0].sentAtUtc, items, total: items.reduce((sum, i) => sum + i.total, 0) };
+    });
+
+    const newItems = this.order.items.filter(i => i.status === OrderItemStatusType.New);
+    if (newItems.length > 0) {
+      rounds.push({ number: null, sentAtUtc: null, items: newItems, total: newItems.reduce((sum, i) => sum + i.total, 0) });
+    }
+
+    return rounds;
+  }
+
+  isExpanded(round: OrderRound): boolean {
+    return round.number === null || this.expandedRounds.has(round.number);
+  }
+
+  onToggleRound(round: OrderRound): void {
+    if (round.number === null) {
+      return;
+    }
+    if (this.expandedRounds.has(round.number)) {
+      this.expandedRounds.delete(round.number);
+    } else {
+      this.expandedRounds.add(round.number);
+    }
+  }
+
+  roundCode(round: OrderRound): string {
+    return `${this.order?.referenceNumber}/${round.number}`;
+  }
+
+  itemsCount(round: OrderRound): number {
+    return round.items.reduce((sum, i) => sum + i.quantity, 0);
+  }
+
+  get canPay(): boolean {
+    return !!this.order && this.order.items.length > 0 && this.newItemsCount === 0;
+  }
+
+  onPay(): void {
+    this.toaster.info(this.translate.instant('POS.TABLE_ORDER.PAY_COMING_SOON'));
+  }
+
+  get newItemsCount(): number {
+    return this.order?.items.filter(i => i.status === OrderItemStatusType.New).length ?? 0;
+  }
+
+  onAddProduct(product: ListProductsQueryDto): void {
+    this.runOrderAction(this.ordersApi.addItem(this.tableId, { productId: product.id, quantity: 1 }));
+  }
+
+  onIncrease(item: GetTableOrderQueryDtoItem): void {
+    if (!this.order) {
+      return;
+    }
+    this.runOrderAction(this.ordersApi.updateItem(this.order.id, item.id, { quantity: item.quantity + 1 }));
+  }
+
+  onDecrease(item: GetTableOrderQueryDtoItem): void {
+    if (!this.order) {
+      return;
+    }
+    if (item.quantity <= 1) {
+      this.onRemove(item);
+      return;
+    }
+    this.runOrderAction(this.ordersApi.updateItem(this.order.id, item.id, { quantity: item.quantity - 1 }));
+  }
+
+  onRemove(item: GetTableOrderQueryDtoItem): void {
+    if (!this.order) {
+      return;
+    }
+    this.runOrderAction(this.ordersApi.removeItem(this.order.id, item.id));
+  }
+
+  onSend(): void {
+    if (!this.order) {
+      return;
+    }
+    this.runOrderAction(this.ordersApi.send(this.order.id), 'POS.TABLE_ORDER.SENT_SUCCESS');
+  }
+
+  private runOrderAction(action: Observable<unknown>, successKey?: string): void {
+    if (this.isBusy) {
+      return;
+    }
+    this.isBusy = true;
+
+    action.subscribe({
+      next: () => {
+        if (successKey) {
+          this.toaster.success(this.translate.instant(successKey));
+        }
+        this.reloadOrder();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isBusy = false;
+        this.toaster.error(getErrorMessage(err));
+        console.error('Order action error:', err);
+        this.reloadOrder();
+      },
+    });
+  }
+
+  private reloadOrder(): void {
+    this.ordersApi.getByTable(this.tableId).subscribe({
+      next: (order) => {
+        this.order = order;
+        this.isBusy = false;
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isBusy = false;
+        console.error('Reload order error:', err);
+      },
+    });
   }
 }

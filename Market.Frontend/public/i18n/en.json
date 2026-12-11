@@ -466,7 +466,8 @@
         "FREE": "Free",
         "OCCUPIED": "Occupied",
         "RESERVED": "Reserved"
-      }
+      },
+      "OCCUPIED_BY_OTHER": "This table is taken by waiter {{name}}."
     },
     "TABLE_ORDER": {
       "TABLE": "Table",
@@ -476,9 +477,22 @@
       "ERROR_LOAD": "Error loading the table or products.",
       "NO_SHIFT": "Open a shift before working with tables.",
       "NO_PRODUCTS": "There are no active products with a price.",
-      "ORDER_TITLE": "Order",
-      "ORDER_EMPTY": "The order is empty. Selected products will be shown here.",
-      "TOTAL": "Total"
+      "ORDER_EMPTY": "The order is empty. Click a product to add it.",
+      "TOTAL": "Total",
+      "SEND": "Send",
+      "SENT": "Sent",
+      "SENT_SUCCESS": "The order has been sent to the bar and kitchen.",
+      "ROUND": "Order {{number}}",
+      "NEW_ROUND": "New order",
+      "TABLE_TOTAL": "Table total",
+      "BAR": "Bar",
+      "KITCHEN": "Kitchen",
+      "ITEMS_COUNT": "{{count}} pcs",
+      "PAY": "Charge",
+      "PAY_COMING_SOON": "Payment will be available in the next step (#21).",
+      "BILL": "Bill",
+      "OPENED_AT": "opened at",
+      "NO_BILL": "Add a product to open the bill"
     }
   },
   "PRODUCTS": {

@@ -1,3 +1,5 @@
+using Market.Domain.Entities.Sales;
+
 namespace Market.Application.Modules.Venue.Tables.Commands.Update;
 
 public sealed class UpdateTableCommandHandler(IAppDbContext ctx)
@@ -25,6 +27,16 @@ public sealed class UpdateTableCommandHandler(IAppDbContext ctx)
         {
             throw new MarketBusinessRuleException("table.region.inactive",
                 $"Regija {region.Name} nije aktivna i ne može joj se dodijeliti sto.");
+        }
+
+        if (entity.IsActive && !request.IsActive)
+        {
+            var hasOpenOrder = await ctx.Orders
+                .AnyAsync(o => o.TableId == entity.Id && o.Status == OrderStatusType.Open, ct);
+
+            if (hasOpenOrder)
+                throw new MarketBusinessRuleException("table.deactivate.blocked.openOrder",
+                    $"Sto {entity.Label} se ne može deaktivirati dok ima otvorenu narudžbu.");
         }
 
         entity.Label = request.Label.Trim();

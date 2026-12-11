@@ -1,0 +1,48 @@
+using Market.Application.Modules.Sales.Orders.Commands.AddItem;
+using Market.Application.Modules.Sales.Orders.Commands.RemoveItem;
+using Market.Application.Modules.Sales.Orders.Commands.Send;
+using Market.Application.Modules.Sales.Orders.Commands.UpdateItem;
+using Market.Application.Modules.Sales.Orders.Queries.GetByTable;
+using Market.Shared.Constants;
+
+namespace Market.API.Controllers;
+
+[ApiController]
+[Route("[controller]")]
+[Authorize(Policy = PolicyNames.Staff)]
+public class OrdersController(ISender sender) : ControllerBase
+{
+    [HttpGet("table/{tableId:int}")]
+    public async Task<GetTableOrderQueryDto?> GetByTable(int tableId, CancellationToken ct)
+    {
+        return await sender.Send(new GetTableOrderQuery { TableId = tableId }, ct);
+    }
+
+    [HttpPost("table/{tableId:int}/items")]
+    public async Task<ActionResult<int>> AddItem(int tableId, AddOrderItemCommand command, CancellationToken ct)
+    {
+        command.TableId = tableId;
+        int id = await sender.Send(command, ct);
+        return CreatedAtAction(nameof(GetByTable), new { tableId }, new { id });
+    }
+
+    [HttpPut("{orderId:int}/items/{itemId:int}")]
+    public async Task UpdateItem(int orderId, int itemId, UpdateOrderItemCommand command, CancellationToken ct)
+    {
+        command.OrderId = orderId;
+        command.ItemId = itemId;
+        await sender.Send(command, ct);
+    }
+
+    [HttpDelete("{orderId:int}/items/{itemId:int}")]
+    public async Task RemoveItem(int orderId, int itemId, CancellationToken ct)
+    {
+        await sender.Send(new RemoveOrderItemCommand { OrderId = orderId, ItemId = itemId }, ct);
+    }
+
+    [HttpPost("{orderId:int}/send")]
+    public async Task Send(int orderId, CancellationToken ct)
+    {
+        await sender.Send(new SendOrderCommand { OrderId = orderId }, ct);
+    }
+}
