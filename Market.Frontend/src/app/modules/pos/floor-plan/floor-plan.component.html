@@ -132,13 +132,27 @@
       } @else {
       <div class="tables-grid">
         @for (table of region.tables; track table.id) {
-        <div class="table-tile clickable {{ statusOf(table.status).cssClass }}" (click)="onOpenTable(table.id)">
+        <div
+          class="table-tile clickable {{ statusOf(table.status).cssClass }}"
+          [class.locked]="!canOpenTable(table)"
+          [class.mine]="table.isMine"
+          (click)="onOpenTable(table)"
+        >
           <div class="table-label">{{ table.label }}</div>
           <div class="table-seats">
             <mat-icon>event_seat</mat-icon>
             {{ table.seats }}
           </div>
           <div class="table-status">{{ statusOf(table.status).key | translate }}</div>
+          @if (table.waiterFullName) {
+            <div class="table-waiter">
+              <mat-icon>person</mat-icon>
+              {{ table.waiterFullName }}
+            </div>
+          }
+          @if (table.orderTotal !== null) {
+            <div class="table-total">{{ table.orderTotal | number: '1.2-2' }} KM</div>
+          }
         </div>
         }
       </div>

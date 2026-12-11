@@ -1,3 +1,4 @@
+using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Shifts;
 
 namespace Market.Application.Modules.Shifts.Shifts.Commands.Close;
@@ -18,6 +19,13 @@ public sealed class CloseShiftCommandHandler(IAppDbContext context, IAppCurrentU
 
         if (shift.Status != ShiftStatusType.Open)
             throw new MarketBusinessRuleException("shift.close.alreadyClosed", "Smjena je već zatvorena.");
+
+        bool hasOpenOrders = await context.Orders
+            .AnyAsync(x => x.ShiftId == shift.Id && x.Status == OrderStatusType.Open, cancellationToken);
+
+        if (hasOpenOrders)
+            throw new MarketBusinessRuleException("shift.close.openOrders",
+                "Smjena se ne može zatvoriti dok ima otvorenih narudžbi.");
 
         var expectedCash = shift.OpeningCash;
 

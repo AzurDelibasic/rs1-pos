@@ -14,6 +14,13 @@ public sealed class DeleteTableCommandHandler(IAppDbContext context, IAppCurrent
         if (table is null)
             throw new MarketNotFoundException($"Sto (ID={request.Id}) nije pronađen.");
 
+        var hasOrders = await context.Orders
+            .AnyAsync(o => o.TableId == table.Id, cancellationToken);
+
+        if (hasOrders)
+            throw new MarketConflictException(
+                $"Sto {table.Label} se ne može obrisati jer ima evidentirane narudžbe. Deaktivirajte sto umjesto brisanja.");
+
         context.Tables.Remove(table);
         await context.SaveChangesAsync(cancellationToken);
 

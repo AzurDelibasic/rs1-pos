@@ -1,12 +1,16 @@
+using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Venue;
 
 namespace Market.Application.Modules.Venue.FloorPlan.Queries.GetFloorPlan;
 
-public sealed class GetFloorPlanQueryHandler(IAppDbContext ctx)
+public sealed class GetFloorPlanQueryHandler(IAppDbContext ctx, IAppCurrentUser currentUser)
     : IRequestHandler<GetFloorPlanQuery, GetFloorPlanQueryDto>
 {
     public async Task<GetFloorPlanQueryDto> Handle(GetFloorPlanQuery request, CancellationToken ct)
     {
+        var userId = currentUser.UserId;
+        var openOrders = ctx.Orders.Where(o => o.Status == OrderStatusType.Open);
+
         var regions = await ctx.Regions
             .AsNoTracking()
             .Where(r => r.IsActive)
@@ -26,7 +30,15 @@ public sealed class GetFloorPlanQueryHandler(IAppDbContext ctx)
                         Id = t.Id,
                         Label = t.Label,
                         Seats = t.Seats,
-                        Status = TableStatusType.Free
+                        Status = openOrders.Any(o => o.TableId == t.Id)
+                            ? TableStatusType.Occupied
+                            : TableStatusType.Free,
+                        OrderId = openOrders.Where(o => o.TableId == t.Id).Select(o => (int?)o.Id).FirstOrDefault(),
+                        WaiterFullName = openOrders.Where(o => o.TableId == t.Id)
+                            .Select(o => o.WaiterUser!.Firstname + " " + o.WaiterUser.Lastname)
+                            .FirstOrDefault(),
+                        OrderTotal = openOrders.Where(o => o.TableId == t.Id).Select(o => (decimal?)o.TotalAmount).FirstOrDefault(),
+                        IsMine = openOrders.Any(o => o.TableId == t.Id && o.WaiterUserId == userId)
                     })
                     .ToList()
             })

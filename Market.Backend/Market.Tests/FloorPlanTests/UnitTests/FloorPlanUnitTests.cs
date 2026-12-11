@@ -1,3 +1,4 @@
+using Market.Application.Abstractions;
 using Market.Application.Modules.Venue.FloorPlan.Queries.GetFloorPlan;
 using Market.Domain.Entities.Venue;
 
@@ -32,12 +33,22 @@ public class FloorPlanUnitTests
             new TableEntity { Label = "B1", Seats = 2, RegionId = garden.Id, IsActive = true });
         await context.SaveChangesAsync();
 
-        var handler = new GetFloorPlanQueryHandler(context);
+        var handler = new GetFloorPlanQueryHandler(context, new FakeWaiter());
 
         var result = await handler.Handle(new GetFloorPlanQuery(), CancellationToken.None);
 
         Assert.Equal(new[] { "Sala", "Terasa" }, result.Regions.Select(r => r.Name));
         Assert.Equal(new[] { "S1", "S2" }, result.Regions[0].Tables.Select(t => t.Label));
         Assert.All(result.Regions.SelectMany(r => r.Tables), t => Assert.Equal(TableStatusType.Free, t.Status));
+    }
+
+    private sealed class FakeWaiter : IAppCurrentUser
+    {
+        public int? UserId => 1;
+        public string? Email => null;
+        public bool IsAuthenticated => true;
+        public bool IsAdmin => false;
+        public bool IsManager => false;
+        public bool IsEmployee => true;
     }
 }

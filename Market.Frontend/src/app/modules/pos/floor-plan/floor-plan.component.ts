@@ -6,6 +6,7 @@ import { BaseComponent } from '../../../core/components/base-classes/base-compon
 import { FloorPlanApiService } from '../../../api-services/floor-plan/floor-plan-api.service';
 import {
   GetFloorPlanQueryDtoRegion,
+  GetFloorPlanQueryDtoTable,
   TableStatusType
 } from '../../../api-services/floor-plan/floor-plan-api.model';
 import { ShiftsApiService } from '../../../api-services/shifts/shifts-api.service';
@@ -201,8 +202,16 @@ export class FloorPlanComponent extends BaseComponent implements OnInit {
     });
   }
 
-  onOpenTable(tableId: number): void {
-    this.router.navigate(['/pos/tables', tableId]);
+  canOpenTable(table: GetFloorPlanQueryDtoTable): boolean {
+    return !this.isWaiter || table.status !== TableStatusType.Occupied || table.isMine;
+  }
+
+  onOpenTable(table: GetFloorPlanQueryDtoTable): void {
+    if (!this.canOpenTable(table)) {
+      this.toaster.error(this.translate.instant('POS.FLOOR_PLAN.OCCUPIED_BY_OTHER', { name: table.waiterFullName }));
+      return;
+    }
+    this.router.navigate(['/pos/tables', table.id]);
   }
 
   statusOf(status: TableStatusType) {

@@ -62,7 +62,7 @@
       } @else {
         <div class="products-grid">
           @for (product of visibleProducts; track product.id) {
-            <div class="product-card">
+            <button type="button" class="product-card" [disabled]="isBusy" (click)="onAddProduct(product)">
               <div class="product-image">
                 @if (product.imageUrl | apiUrl; as src) {
                   <img [src]="src" [alt]="product.name" loading="lazy" />
@@ -72,7 +72,7 @@
               </div>
               <div class="product-name">{{ product.name }}</div>
               <div class="product-price">{{ product.currentPrice | number: '1.2-2' }} KM</div>
-            </div>
+            </button>
           }
         </div>
       }
@@ -82,19 +82,115 @@
   <aside class="order-panel">
     <div class="order-header">
       <mat-icon>receipt_long</mat-icon>
-      <h2>{{ 'POS.TABLE_ORDER.ORDER_TITLE' | translate }}</h2>
+      <div class="order-title">
+        @if (order) {
+          <h2>{{ 'POS.TABLE_ORDER.BILL' | translate }} {{ order.referenceNumber }}</h2>
+          <span class="order-meta">
+            {{ order.waiterFullName }} · {{ 'POS.TABLE_ORDER.OPENED_AT' | translate }} {{ order.openedAtUtc | date: 'HH:mm' }}
+          </span>
+        } @else {
+          <h2>{{ 'POS.TABLE_ORDER.BILL' | translate }}</h2>
+          <span class="order-meta">{{ 'POS.TABLE_ORDER.NO_BILL' | translate }}</span>
+        }
+      </div>
     </div>
 
-    <div class="order-empty">
-      <mat-icon>add_shopping_cart</mat-icon>
-      <p>{{ 'POS.TABLE_ORDER.ORDER_EMPTY' | translate }}</p>
-    </div>
+    @if (!order || order.items.length === 0) {
+      <div class="order-empty">
+        <mat-icon>add_shopping_cart</mat-icon>
+        <p>{{ 'POS.TABLE_ORDER.ORDER_EMPTY' | translate }}</p>
+      </div>
+    } @else {
+      <div class="order-rounds">
+        @for (round of rounds; track round.sentAtUtc) {
+          <section class="order-round" [class.new-round]="round.number === null" [class.open]="isExpanded(round)">
+            <button type="button" class="round-header" (click)="onToggleRound(round)">
+              <mat-icon class="round-icon">{{ round.number === null ? 'edit_note' : 'check_circle' }}</mat-icon>
+              <span class="round-text">
+                <span class="round-title">
+                  @if (round.number !== null) {
+                    {{ 'POS.TABLE_ORDER.ROUND' | translate: { number: round.number } }}
+                  } @else {
+                    {{ 'POS.TABLE_ORDER.NEW_ROUND' | translate }}
+                  }
+                </span>
+                <span class="round-meta">
+                  @if (round.number !== null) {
+                    <span class="round-code">{{ roundCode(round) }}</span> · {{ round.sentAtUtc | date: 'HH:mm' }} ·
+                  }
+                  {{ 'POS.TABLE_ORDER.ITEMS_COUNT' | translate: { count: itemsCount(round) } }}
+                </span>
+              </span>
+              <span class="round-amount">{{ round.total | number: '1.2-2' }} KM</span>
+              @if (round.number !== null) {
+                <mat-icon class="chevron">{{ isExpanded(round) ? 'expand_less' : 'expand_more' }}</mat-icon>
+              }
+            </button>
+
+            @if (isExpanded(round)) {
+              <ul class="order-items">
+                @for (item of round.items; track item.id) {
+                  <li class="order-item">
+                    <mat-icon class="station-icon">{{ item.station === ProductStationType.Kitchen ? 'restaurant' : 'local_bar' }}</mat-icon>
+                    <div class="item-info">
+                      <span class="item-name">{{ item.productName }}</span>
+                      <span class="item-price">{{ item.unitPrice | number: '1.2-2' }} KM</span>
+                    </div>
+                    @if (item.status === OrderItemStatusType.New) {
+                      <div class="qty-controls">
+                        <button mat-icon-button type="button" (click)="onDecrease(item)" [disabled]="isBusy">
+                          <mat-icon>remove</mat-icon>
+                        </button>
+                        <span class="item-qty">{{ item.quantity | number: '1.0-3' }}</span>
+                        <button mat-icon-button type="button" (click)="onIncrease(item)" [disabled]="isBusy">
+                          <mat-icon>add</mat-icon>
+                        </button>
+                      </div>
+                    } @else {
+                      <span class="item-qty sent-qty">{{ item.quantity | number: '1.0-3' }} ×</span>
+                    }
+                    <span class="item-total">{{ item.total | number: '1.2-2' }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </div>
+    }
 
     <div class="order-footer">
       <div class="order-total">
-        <span>{{ 'POS.TABLE_ORDER.TOTAL' | translate }}</span>
-        <strong>{{ 0 | number: '1.2-2' }} KM</strong>
+        <span>{{ 'POS.TABLE_ORDER.TABLE_TOTAL' | translate }}</span>
+        <strong>{{ (order?.totalAmount ?? 0) | number: '1.2-2' }} KM</strong>
       </div>
+      @if (canPay) {
+        <button
+          mat-raised-button
+          type="button"
+          class="action-button pay-button"
+          (click)="onPay()"
+          [disabled]="isBusy"
+        >
+          <mat-icon>payments</mat-icon>
+          {{ 'POS.TABLE_ORDER.PAY' | translate }}
+        </button>
+      } @else {
+        <button
+          mat-raised-button
+          color="primary"
+          type="button"
+          class="action-button"
+          (click)="onSend()"
+          [disabled]="isBusy || newItemsCount === 0"
+        >
+          <mat-icon>send</mat-icon>
+          {{ 'POS.TABLE_ORDER.SEND' | translate }}
+          @if (newItemsCount > 0) {
+            ({{ newItemsCount }})
+          }
+        </button>
+      }
     </div>
   </aside>
 </div>

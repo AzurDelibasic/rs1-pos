@@ -466,7 +466,8 @@
         "FREE": "Slobodan",
         "OCCUPIED": "Zauzet",
         "RESERVED": "Rezervisan"
-      }
+      },
+      "OCCUPIED_BY_OTHER": "Sto je zauzeo konobar {{name}}."
     },
     "TABLE_ORDER": {
       "TABLE": "Sto",
@@ -476,9 +477,22 @@
       "ERROR_LOAD": "Greška pri učitavanju stola ili artikala.",
       "NO_SHIFT": "Otvorite smjenu prije rada sa stolovima.",
       "NO_PRODUCTS": "Nema aktivnih artikala sa cijenom.",
-      "ORDER_TITLE": "Narudžba",
-      "ORDER_EMPTY": "Narudžba je prazna. Ovdje će se prikazivati odabrani artikli.",
-      "TOTAL": "Ukupno"
+      "ORDER_EMPTY": "Narudžba je prazna. Kliknite na artikal da ga dodate.",
+      "TOTAL": "Ukupno",
+      "SEND": "Pošalji",
+      "SENT": "Poslano",
+      "SENT_SUCCESS": "Narudžba je poslana na šank i u kuhinju.",
+      "ROUND": "Narudžba {{number}}",
+      "NEW_ROUND": "Nova narudžba",
+      "TABLE_TOTAL": "Ukupno za sto",
+      "BAR": "Šank",
+      "KITCHEN": "Kuhinja",
+      "ITEMS_COUNT": "{{count}} kom.",
+      "PAY": "Naplati",
+      "PAY_COMING_SOON": "Naplata će biti dostupna u sljedećem koraku (#21).",
+      "BILL": "Račun",
+      "OPENED_AT": "otvoren u",
+      "NO_BILL": "Dodajte artikal da otvorite račun"
     }
   },
   "PRODUCTS": {
