@@ -67,7 +67,7 @@ public static class StockLedger
             .Select(x => new StockChange(x, Math.Round(requiredByStockItem[x.Id] * sign, 3, MidpointRounding.AwayFromZero)))
             .ToList();
 
-        await RecordAsync(ctx, changes, type, orderId, userId, null, now, ct);
+        await RecordAsync(ctx, changes, type, orderId, null, userId, null, now, ct);
     }
 
     public static async Task RecordAsync(
@@ -75,6 +75,7 @@ public static class StockLedger
         IReadOnlyList<StockChange> changes,
         StockMovementType type,
         int? orderId,
+        int? goodsReceiptId,
         int? userId,
         string? note,
         DateTime now,
@@ -109,6 +110,7 @@ public static class StockLedger
                 Quantity = change.Change,
                 QuantityAfter = after,
                 OrderId = orderId,
+                GoodsReceiptId = goodsReceiptId,
                 UserId = userId,
                 Note = note,
                 OccurredAtUtc = now

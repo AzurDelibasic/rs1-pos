@@ -105,7 +105,8 @@
       "POS": "Kasa (POS)",
       "INVENTORY": "ZALIHE",
       "STOCK_ITEMS": "Stavke zaliha",
-      "RECIPE_ITEMS": "Normativi"
+      "RECIPE_ITEMS": "Normativi",
+      "GOODS_RECEIPTS": "Prijem robe"
     }
   },
   "ADMIN_SETTINGS": {
@@ -584,6 +585,89 @@
       "ERROR_LOAD_LIST": "Greška pri učitavanju normativa.",
       "ERROR_LOAD_PRODUCTS": "Greška pri učitavanju artikala.",
       "ERROR_LOAD_STOCK_ITEMS": "Greška pri učitavanju stavki zaliha."
+    }
+  },
+  "GOODS_RECEIPTS": {
+    "TITLE": "Prijem robe",
+    "SEARCH_PLACEHOLDER": "Pretraži prijeme",
+    "SEARCH_INPUT_PLACEHOLDER": "Broj, dobavljač ili dokument",
+    "STATUS_FILTER": "Status",
+    "ALL_STATUSES": "Svi statusi",
+    "STOCK_ITEM_FILTER": "Stavka zaliha",
+    "ALL_STOCK_ITEMS": "Sve stavke",
+    "DATE_FROM": "Datum od",
+    "DATE_TO": "Datum do",
+    "NEW": "Novi prijem",
+    "LOADING": "Učitavanje prijema...",
+    "NO_DATA": "Još nema prijema robe",
+    "NO_DATA_FILTER": "Nema prijema za izabrane filtere",
+    "STATUSES": {
+      "DRAFT": "Nacrt",
+      "POSTED": "Proknjižen"
+    },
+    "TABLE": {
+      "NUMBER": "Broj",
+      "RECEIVED_AT": "Datum prijema",
+      "SUPPLIER": "Dobavljač",
+      "ITEM_COUNT": "Stavki",
+      "TOTAL": "Iznos",
+      "STATUS": "Status",
+      "ACTIONS": "Akcije"
+    },
+    "ACTIONS": {
+      "DETAILS_TOOLTIP": "Detalji prijema",
+      "POST_TOOLTIP": "Proknjiži na zalihu",
+      "EDIT_TOOLTIP": "Uredi nacrt",
+      "DELETE_TOOLTIP": "Obriši nacrt"
+    },
+    "FORM": {
+      "CREATE_TITLE": "Novi prijem robe",
+      "EDIT_TITLE": "Uredi prijem {{number}}",
+      "SUPPLIER": "Dobavljač",
+      "SUPPLIER_PLACEHOLDER": "npr. Mljekara Livno",
+      "DOCUMENT_NUMBER": "Broj dokumenta dobavljača",
+      "RECEIVED_AT": "Datum prijema",
+      "NOTE": "Napomena",
+      "ITEMS": "Stavke prijema",
+      "ADD_ITEM": "Dodaj stavku",
+      "REMOVE_ITEM": "Ukloni stavku",
+      "STOCK_ITEM": "Stavka zaliha",
+      "QUANTITY": "Količina",
+      "UNIT_PRICE": "Nabavna cijena",
+      "LINE_TOTAL": "Iznos",
+      "TOTAL": "Ukupno",
+      "ITEMS_REQUIRED": "Dodajte barem jednu stavku.",
+      "DUPLICATE_ITEM": "Ista stavka zaliha je dodana više puta.",
+      "TOO_MANY_ITEMS": "Prijem može imati najviše {{max}} stavki.",
+      "DRAFT_HINT": "Prijem se sprema kao nacrt. Zalihe se povećavaju tek kad se prijem proknjiži.",
+      "CANCEL": "Otkaži",
+      "SAVE": "Sačuvaj nacrt",
+      "UPDATE": "Ažuriraj",
+      "LOADING": "Učitavanje prijema..."
+    },
+    "DETAILS": {
+      "TITLE": "Prijem {{number}}",
+      "SUPPLIER": "Dobavljač",
+      "DOCUMENT_NUMBER": "Dokument dobavljača",
+      "RECEIVED_AT": "Datum prijema",
+      "STATUS": "Status",
+      "CREATED_BY": "Unio",
+      "POSTED": "Proknjižio",
+      "POST": "Proknjiži",
+      "CLOSE": "Zatvori"
+    },
+    "DIALOGS": {
+      "DELETE_MESSAGE": "Da li ste sigurni da želite obrisati nacrt prijema \"{{name}}\"?",
+      "POST_TITLE": "Knjiženje prijema",
+      "POST_MESSAGE": "Proknjižiti prijem {{number}}? Zalihe će se povećati, a prijem se poslije ne može mijenjati.",
+      "SUCCESS_CREATE": "Nacrt prijema je sačuvan.",
+      "SUCCESS_UPDATE": "Prijem je ažuriran.",
+      "SUCCESS_DELETE": "Nacrt prijema je obrisan.",
+      "SUCCESS_POST": "Prijem je proknjižen i zalihe su povećane.",
+      "ERROR_DELETE": "Greška pri brisanju prijema.",
+      "ERROR_POST": "Greška pri knjiženju prijema.",
+      "ERROR_LOAD": "Greška pri učitavanju prijema.",
+      "ERROR_LOAD_LIST": "Greška pri učitavanju prijema robe."
     }
   },
   "NOTIFICATIONS": {

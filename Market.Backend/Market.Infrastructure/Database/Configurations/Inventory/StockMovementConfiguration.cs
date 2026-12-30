@@ -47,6 +47,12 @@ public class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement
             .OnDelete(DeleteBehavior.Restrict);
 
         builder
+            .HasOne(x => x.GoodsReceipt)
+            .WithMany()
+            .HasForeignKey(x => x.GoodsReceiptId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder
             .HasOne(x => x.User)
             .WithMany()
             .HasForeignKey(x => x.UserId)

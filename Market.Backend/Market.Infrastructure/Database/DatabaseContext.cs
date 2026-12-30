@@ -34,6 +34,8 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<StockItemEntity> StockItems => Set<StockItemEntity>();
     public DbSet<RecipeItemEntity> RecipeItems => Set<RecipeItemEntity>();
     public DbSet<StockMovementEntity> StockMovements => Set<StockMovementEntity>();
+    public DbSet<GoodsReceiptEntity> GoodsReceipts => Set<GoodsReceiptEntity>();
+    public DbSet<GoodsReceiptItemEntity> GoodsReceiptItems => Set<GoodsReceiptItemEntity>();
     public DbSet<NotificationEntity> Notifications => Set<NotificationEntity>();
 
     private readonly TimeProvider _clock;

@@ -26,6 +26,7 @@ public static class DynamicDataSeeder
         await SeedUsersAsync(context);
         await SeedProductsAsync(context);
         await SeedStockAsync(context);
+        await SeedGoodsReceiptsAsync(context);
         await SeedExchangeRatesAsync(context);
         await SeedRegionsAsync(context);
         await SeedTablesAsync(context);
@@ -304,6 +305,102 @@ public static class DynamicDataSeeder
 
         await context.SaveChangesAsync();
         Console.WriteLine("Dynamic seed: stock items and recipes added.");
+    }
+
+    private static async Task SeedGoodsReceiptsAsync(DatabaseContext context)
+    {
+        if (await context.GoodsReceipts.IgnoreQueryFilters().AnyAsync())
+            return;
+
+        var stockItems = await context.StockItems.ToDictionaryAsync(x => x.Name);
+
+        if (stockItems.Count == 0)
+            return;
+
+        var adminId = await context.Users
+            .Where(x => x.IsAdmin)
+            .Select(x => (int?)x.Id)
+            .FirstOrDefaultAsync();
+
+        var today = DateTime.UtcNow.Date;
+
+        var receipts = new (string Number, string Supplier, string? Document, int DaysAgo, bool Posted, (string StockItem, decimal Quantity, decimal UnitPrice)[] Items)[]
+        {
+            ($"P{today.AddDays(-6):yyyyMMdd}-001", "Coca-Cola HBC BiH", "FA-2026-1187", 6, true,
+            [
+                ("Coca-Cola 0,25", 24m, 1.10m),
+                ("Kisela voda 0,25", 24m, 0.55m),
+                ("Sarajevsko pivo 0,5", 20m, 1.45m)
+            ]),
+            ($"P{today.AddDays(-3):yyyyMMdd}-001", "Mljekara Livno", "OTP-55821", 3, true,
+            [
+                ("Mlijeko", 12m, 1.85m),
+                ("Kafa u zrnu", 2m, 24.50m)
+            ]),
+            ($"P{today:yyyyMMdd}-001", "Mesnica Hodžić", "R-0941", 0, false,
+            [
+                ("Ćevapi", 100m, 0.35m),
+                ("Meso za pljeskavicu", 3m, 14.00m),
+                ("Somun", 30m, 0.60m)
+            ])
+        };
+
+        foreach (var receipt in receipts)
+        {
+            var receivedAt = today.AddDays(-receipt.DaysAgo).AddHours(8);
+
+            var entity = new GoodsReceiptEntity
+            {
+                Number = receipt.Number,
+                SupplierName = receipt.Supplier,
+                SupplierDocumentNumber = receipt.Document,
+                ReceivedAtUtc = receivedAt,
+                Status = receipt.Posted ? GoodsReceiptStatus.Posted : GoodsReceiptStatus.Draft,
+                CreatedByUserId = adminId,
+                PostedAtUtc = receipt.Posted ? receivedAt.AddMinutes(30) : null,
+                PostedByUserId = receipt.Posted ? adminId : null
+            };
+
+            foreach (var line in receipt.Items)
+            {
+                if (!stockItems.TryGetValue(line.StockItem, out var stockItem))
+                    continue;
+
+                var lineTotal = Math.Round(line.Quantity * line.UnitPrice, 2, MidpointRounding.AwayFromZero);
+
+                entity.Items.Add(new GoodsReceiptItemEntity
+                {
+                    StockItem = stockItem,
+                    Quantity = line.Quantity,
+                    UnitPrice = line.UnitPrice,
+                    LineTotal = lineTotal
+                });
+
+                entity.TotalAmount += lineTotal;
+
+                if (!receipt.Posted)
+                    continue;
+
+                stockItem.Quantity += line.Quantity;
+
+                context.StockMovements.Add(new StockMovementEntity
+                {
+                    StockItem = stockItem,
+                    GoodsReceipt = entity,
+                    Type = StockMovementType.Receipt,
+                    Quantity = line.Quantity,
+                    QuantityAfter = stockItem.Quantity,
+                    UserId = adminId,
+                    Note = receipt.Supplier,
+                    OccurredAtUtc = receivedAt.AddMinutes(30)
+                });
+            }
+
+            context.GoodsReceipts.Add(entity);
+        }
+
+        await context.SaveChangesAsync();
+        Console.WriteLine("Dynamic seed: goods receipts added.");
     }
 
     /// <summary>

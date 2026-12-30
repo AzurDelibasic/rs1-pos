@@ -28,6 +28,8 @@ public sealed class ListStockMovementsQueryHandler(IAppDbContext ctx)
                 QuantityAfter = x.QuantityAfter,
                 OrderId = x.OrderId,
                 OrderReference = x.Order != null ? x.Order.ReferenceNumber : null,
+                GoodsReceiptId = x.GoodsReceiptId,
+                GoodsReceiptNumber = x.GoodsReceipt != null ? x.GoodsReceipt.Number : null,
                 UserName = x.User != null ? x.User.Firstname + " " + x.User.Lastname : null,
                 Note = x.Note,
                 OccurredAtUtc = x.OccurredAtUtc

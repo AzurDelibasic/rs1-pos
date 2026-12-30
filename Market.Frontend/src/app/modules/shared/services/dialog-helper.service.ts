@@ -366,6 +366,51 @@ export class DialogHelperService {
     }
   };
 
+  goodsReceipt = {
+    confirmDelete: (receiptNumber: string) => {
+      return this.confirmDelete(
+        receiptNumber,
+        'GOODS_RECEIPTS.DIALOGS.DELETE_MESSAGE'
+      );
+    },
+
+    confirmPost: (receiptNumber: string) => {
+      return this.confirm(
+        'GOODS_RECEIPTS.DIALOGS.POST_TITLE',
+        'GOODS_RECEIPTS.DIALOGS.POST_MESSAGE',
+        { number: receiptNumber }
+      );
+    },
+
+    showCreateSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'GOODS_RECEIPTS.DIALOGS.SUCCESS_CREATE'
+      );
+    },
+
+    showUpdateSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'GOODS_RECEIPTS.DIALOGS.SUCCESS_UPDATE'
+      );
+    },
+
+    showDeleteSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'GOODS_RECEIPTS.DIALOGS.SUCCESS_DELETE'
+      );
+    },
+
+    showPostSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'GOODS_RECEIPTS.DIALOGS.SUCCESS_POST'
+      );
+    }
+  };
+
   recipeItem = {
     confirmDelete: (recipeItemName: string) => {
       return this.confirmDelete(

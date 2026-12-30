@@ -1,0 +1,163 @@
+<h2 mat-dialog-title>
+  @if (isEditMode) {
+    {{ 'GOODS_RECEIPTS.FORM.EDIT_TITLE' | translate: { number: receiptNumber } }}
+  } @else {
+    {{ 'GOODS_RECEIPTS.FORM.CREATE_TITLE' | translate }}
+  }
+</h2>
+
+<mat-dialog-content>
+  @if (form) {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" id="goods-receipt-form">
+      @if (errorMessage) {
+        <div class="error-banner">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <div class="header-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'GOODS_RECEIPTS.FORM.SUPPLIER' | translate }}</mat-label>
+          <input
+            matInput
+            formControlName="supplierName"
+            [placeholder]="'GOODS_RECEIPTS.FORM.SUPPLIER_PLACEHOLDER' | translate"
+            [maxlength]="formService.supplierNameMaxLength"
+            autocomplete="off"
+          />
+          <mat-icon matSuffix>local_shipping</mat-icon>
+          <mat-error><app-fit-field-error [control]="form.controls.supplierName" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'GOODS_RECEIPTS.FORM.DOCUMENT_NUMBER' | translate }}</mat-label>
+          <input
+            matInput
+            formControlName="supplierDocumentNumber"
+            [maxlength]="formService.documentNumberMaxLength"
+            autocomplete="off"
+          />
+          <mat-icon matSuffix>description</mat-icon>
+          <mat-error><app-fit-field-error [control]="form.controls.supplierDocumentNumber" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'GOODS_RECEIPTS.FORM.RECEIVED_AT' | translate }}</mat-label>
+          <input matInput [matDatepicker]="receivedAtPicker" [max]="maxDate" formControlName="receivedAt" />
+          <mat-datepicker-toggle matIconSuffix [for]="receivedAtPicker"></mat-datepicker-toggle>
+          <mat-datepicker #receivedAtPicker></mat-datepicker>
+          <mat-error><app-fit-field-error [control]="form.controls.receivedAt" /></mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="items-header">
+        <span class="items-title">{{ 'GOODS_RECEIPTS.FORM.ITEMS' | translate }}</span>
+        <button mat-stroked-button color="primary" type="button" (click)="onAddItem()">
+          <mat-icon>add</mat-icon>
+          {{ 'GOODS_RECEIPTS.FORM.ADD_ITEM' | translate }}
+        </button>
+      </div>
+
+      <div formArrayName="items" class="items-list">
+        @for (item of form.controls.items.controls; track item; let i = $index) {
+          <div class="item-row" [formGroupName]="i">
+            <mat-form-field appearance="outline" class="stock-item-field">
+              <mat-label>{{ 'GOODS_RECEIPTS.FORM.STOCK_ITEM' | translate }}</mat-label>
+              <mat-select formControlName="stockItemId">
+                <mat-option *ngFor="let stockItem of stockItems" [value]="stockItem.id">
+                  {{ stockItem.name }} ({{ unitKeys[stockItem.unit] | translate }})
+                </mat-option>
+              </mat-select>
+              <mat-error><app-fit-field-error [control]="item.controls.stockItemId" /></mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="number-field">
+              <mat-label>{{ 'GOODS_RECEIPTS.FORM.QUANTITY' | translate }}</mat-label>
+              <input matInput type="number" min="0.001" step="0.001" formControlName="quantity" />
+              @if (unitKey(i)) {
+                <span matTextSuffix>{{ unitKey(i) | translate }}</span>
+              }
+              <mat-error><app-fit-field-error [control]="item.controls.quantity" /></mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="number-field">
+              <mat-label>{{ 'GOODS_RECEIPTS.FORM.UNIT_PRICE' | translate }}</mat-label>
+              <input matInput type="number" min="0" step="0.01" formControlName="unitPrice" />
+              <span matTextSuffix>KM</span>
+              <mat-error><app-fit-field-error [control]="item.controls.unitPrice" /></mat-error>
+            </mat-form-field>
+
+            <div class="line-total">{{ lineTotal(i) | number: '1.2-2' }} KM</div>
+
+            <button
+              mat-icon-button
+              color="warn"
+              type="button"
+              (click)="onRemoveItem(i)"
+              [matTooltip]="'GOODS_RECEIPTS.FORM.REMOVE_ITEM' | translate"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
+
+      @if (form.controls.items.errors?.['itemsRequired']) {
+        <div class="items-error">{{ 'GOODS_RECEIPTS.FORM.ITEMS_REQUIRED' | translate }}</div>
+      }
+      @if (form.controls.items.errors?.['duplicateStockItem']) {
+        <div class="items-error">{{ 'GOODS_RECEIPTS.FORM.DUPLICATE_ITEM' | translate }}</div>
+      }
+      @if (form.controls.items.errors?.['tooManyItems']) {
+        <div class="items-error">{{ 'GOODS_RECEIPTS.FORM.TOO_MANY_ITEMS' | translate: { max: formService.maxItems } }}</div>
+      }
+
+      <div class="total-row">
+        <span>{{ 'GOODS_RECEIPTS.FORM.TOTAL' | translate }}</span>
+        <strong>{{ total | number: '1.2-2' }} KM</strong>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width note-field">
+        <mat-label>{{ 'GOODS_RECEIPTS.FORM.NOTE' | translate }}</mat-label>
+        <textarea matInput rows="2" formControlName="note" [maxlength]="formService.noteMaxLength"></textarea>
+        <mat-error><app-fit-field-error [control]="form.controls.note" /></mat-error>
+        <mat-hint align="end">{{ form.controls.note.value.length }}/{{ formService.noteMaxLength }}</mat-hint>
+      </mat-form-field>
+
+      <div class="draft-hint">
+        <mat-icon>info</mat-icon>
+        <span>{{ 'GOODS_RECEIPTS.FORM.DRAFT_HINT' | translate }}</span>
+      </div>
+    </form>
+  }
+
+  @if (isLoading && !form) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>{{ 'GOODS_RECEIPTS.FORM.LOADING' | translate }}</p>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isLoading">
+    <mat-icon>close</mat-icon>
+    {{ 'GOODS_RECEIPTS.FORM.CANCEL' | translate }}
+  </button>
+
+  <button
+    mat-raised-button
+    color="primary"
+    type="submit"
+    form="goods-receipt-form"
+    [disabled]="!form || form.invalid || isLoading"
+  >
+    @if (isLoading) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      <mat-icon>{{ isEditMode ? 'edit' : 'save' }}</mat-icon>
+    }
+    {{ (isEditMode ? 'GOODS_RECEIPTS.FORM.UPDATE' : 'GOODS_RECEIPTS.FORM.SAVE') | translate }}
+  </button>
+</mat-dialog-actions>
