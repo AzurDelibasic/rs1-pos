@@ -90,6 +90,8 @@ export interface ListStockMovementsQueryDto {
   quantityAfter: number;
   orderId: number | null;
   orderReference: string | null;
+  goodsReceiptId: number | null;
+  goodsReceiptNumber: string | null;
   userName: string | null;
   note: string | null;
   occurredAtUtc: string;

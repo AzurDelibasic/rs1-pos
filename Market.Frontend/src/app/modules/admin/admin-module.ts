@@ -29,6 +29,9 @@ import { StockItemUpsertComponent } from './inventory/stock-items/stock-item-ups
 import { StockMovementsDialogComponent } from './inventory/stock-items/stock-movements-dialog/stock-movements-dialog.component';
 import { RecipeItemsComponent } from './inventory/recipe-items/recipe-items.component';
 import { RecipeItemUpsertComponent } from './inventory/recipe-items/recipe-item-upsert/recipe-item-upsert.component';
+import { GoodsReceiptsComponent } from './inventory/goods-receipts/goods-receipts.component';
+import { GoodsReceiptUpsertComponent } from './inventory/goods-receipts/goods-receipt-upsert/goods-receipt-upsert.component';
+import { GoodsReceiptDetailsComponent } from './inventory/goods-receipts/goods-receipt-details/goods-receipt-details.component';
 
 
 @NgModule({
@@ -57,6 +60,9 @@ import { RecipeItemUpsertComponent } from './inventory/recipe-items/recipe-item-
     StockMovementsDialogComponent,
     RecipeItemsComponent,
     RecipeItemUpsertComponent,
+    GoodsReceiptsComponent,
+    GoodsReceiptUpsertComponent,
+    GoodsReceiptDetailsComponent,
   ],
   imports: [
     AdminRoutingModule,

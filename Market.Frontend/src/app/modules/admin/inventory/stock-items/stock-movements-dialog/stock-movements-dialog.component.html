@@ -61,7 +61,7 @@
       <ng-container matColumnDef="document">
         <th mat-header-cell *matHeaderCellDef>{{ 'STOCK_MOVEMENTS.TABLE.DOCUMENT' | translate }}</th>
         <td mat-cell *matCellDef="let movement">
-          @if (movement.orderReference) { {{ movement.orderReference }} } @else if (movement.note) { {{ movement.note }} } @else { - }
+          @if (movement.orderReference) { {{ movement.orderReference }} } @else if (movement.goodsReceiptNumber) { {{ movement.goodsReceiptNumber }} · {{ movement.note }} } @else if (movement.note) { {{ movement.note }} } @else { - }
         </td>
       </ng-container>
 

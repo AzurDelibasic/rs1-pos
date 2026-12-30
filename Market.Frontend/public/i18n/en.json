@@ -105,7 +105,8 @@
       "POS": "POS",
       "INVENTORY": "INVENTORY",
       "STOCK_ITEMS": "Stock items",
-      "RECIPE_ITEMS": "Recipes"
+      "RECIPE_ITEMS": "Recipes",
+      "GOODS_RECEIPTS": "Goods receipts"
     }
   },
   "ADMIN_SETTINGS": {
@@ -584,6 +585,89 @@
       "ERROR_LOAD_LIST": "Error loading recipes.",
       "ERROR_LOAD_PRODUCTS": "Error loading products.",
       "ERROR_LOAD_STOCK_ITEMS": "Error loading stock items."
+    }
+  },
+  "GOODS_RECEIPTS": {
+    "TITLE": "Goods receipts",
+    "SEARCH_PLACEHOLDER": "Search receipts",
+    "SEARCH_INPUT_PLACEHOLDER": "Number, supplier or document",
+    "STATUS_FILTER": "Status",
+    "ALL_STATUSES": "All statuses",
+    "STOCK_ITEM_FILTER": "Stock item",
+    "ALL_STOCK_ITEMS": "All items",
+    "DATE_FROM": "Date from",
+    "DATE_TO": "Date to",
+    "NEW": "New receipt",
+    "LOADING": "Loading receipts...",
+    "NO_DATA": "No goods receipts yet",
+    "NO_DATA_FILTER": "No receipts match the selected filters",
+    "STATUSES": {
+      "DRAFT": "Draft",
+      "POSTED": "Posted"
+    },
+    "TABLE": {
+      "NUMBER": "Number",
+      "RECEIVED_AT": "Received",
+      "SUPPLIER": "Supplier",
+      "ITEM_COUNT": "Items",
+      "TOTAL": "Amount",
+      "STATUS": "Status",
+      "ACTIONS": "Actions"
+    },
+    "ACTIONS": {
+      "DETAILS_TOOLTIP": "Receipt details",
+      "POST_TOOLTIP": "Post to stock",
+      "EDIT_TOOLTIP": "Edit draft",
+      "DELETE_TOOLTIP": "Delete draft"
+    },
+    "FORM": {
+      "CREATE_TITLE": "New goods receipt",
+      "EDIT_TITLE": "Edit receipt {{number}}",
+      "SUPPLIER": "Supplier",
+      "SUPPLIER_PLACEHOLDER": "e.g. Livno Dairy",
+      "DOCUMENT_NUMBER": "Supplier document number",
+      "RECEIVED_AT": "Received on",
+      "NOTE": "Note",
+      "ITEMS": "Receipt items",
+      "ADD_ITEM": "Add item",
+      "REMOVE_ITEM": "Remove item",
+      "STOCK_ITEM": "Stock item",
+      "QUANTITY": "Quantity",
+      "UNIT_PRICE": "Purchase price",
+      "LINE_TOTAL": "Amount",
+      "TOTAL": "Total",
+      "ITEMS_REQUIRED": "Add at least one item.",
+      "DUPLICATE_ITEM": "The same stock item was added more than once.",
+      "TOO_MANY_ITEMS": "A receipt can have at most {{max}} items.",
+      "DRAFT_HINT": "The receipt is saved as a draft. Stock increases only when the receipt is posted.",
+      "CANCEL": "Cancel",
+      "SAVE": "Save draft",
+      "UPDATE": "Update",
+      "LOADING": "Loading receipt..."
+    },
+    "DETAILS": {
+      "TITLE": "Receipt {{number}}",
+      "SUPPLIER": "Supplier",
+      "DOCUMENT_NUMBER": "Supplier document",
+      "RECEIVED_AT": "Received on",
+      "STATUS": "Status",
+      "CREATED_BY": "Entered by",
+      "POSTED": "Posted by",
+      "POST": "Post",
+      "CLOSE": "Close"
+    },
+    "DIALOGS": {
+      "DELETE_MESSAGE": "Are you sure you want to delete draft receipt \"{{name}}\"?",
+      "POST_TITLE": "Post receipt",
+      "POST_MESSAGE": "Post receipt {{number}}? Stock will increase and the receipt can no longer be changed.",
+      "SUCCESS_CREATE": "Draft receipt saved.",
+      "SUCCESS_UPDATE": "Receipt updated.",
+      "SUCCESS_DELETE": "Draft receipt deleted.",
+      "SUCCESS_POST": "Receipt posted and stock increased.",
+      "ERROR_DELETE": "Error deleting receipt.",
+      "ERROR_POST": "Error posting receipt.",
+      "ERROR_LOAD": "Error loading receipt.",
+      "ERROR_LOAD_LIST": "Error loading goods receipts."
     }
   },
   "NOTIFICATIONS": {

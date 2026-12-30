@@ -17,6 +17,7 @@ import {ShiftsComponent} from './shifts/shifts/shifts.component';
 import {CountriesComponent} from './settings/countries/countries.component';
 import {StockItemsComponent} from './inventory/stock-items/stock-items.component';
 import {RecipeItemsComponent} from './inventory/recipe-items/recipe-items.component';
+import {GoodsReceiptsComponent} from './inventory/goods-receipts/goods-receipts.component';
 
 const routes: Routes = [
   {
@@ -68,6 +69,10 @@ const routes: Routes = [
       {
         path: 'recipe-items',
         component: RecipeItemsComponent,
+      },
+      {
+        path: 'goods-receipts',
+        component: GoodsReceiptsComponent,
       },
 
       // FINANCE

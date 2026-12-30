@@ -1,0 +1,233 @@
+<div class="container">
+  <div class="header-card">
+    <div class="header-card-content">
+      <div class="title-section">
+        <div class="title-icon">
+          <mat-icon>local_shipping</mat-icon>
+        </div>
+        <h1>{{ 'GOODS_RECEIPTS.TITLE' | translate }}</h1>
+      </div>
+
+      <div class="actions-container">
+        <mat-form-field class="search-field status-field" appearance="fill">
+          <mat-label>{{ 'GOODS_RECEIPTS.STATUS_FILTER' | translate }}</mat-label>
+          <mat-select [(ngModel)]="request.status" (selectionChange)="onStatusFilterChange($event.value)">
+            <mat-option [value]="null">{{ 'GOODS_RECEIPTS.ALL_STATUSES' | translate }}</mat-option>
+            <mat-option *ngFor="let status of statuses" [value]="status">
+              {{ statusKeys[status] | translate }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field class="search-field" appearance="fill">
+          <mat-label>{{ 'GOODS_RECEIPTS.STOCK_ITEM_FILTER' | translate }}</mat-label>
+          <mat-select [(ngModel)]="request.stockItemId" (selectionChange)="onStockItemFilterChange($event.value)">
+            <mat-option [value]="null">{{ 'GOODS_RECEIPTS.ALL_STOCK_ITEMS' | translate }}</mat-option>
+            <mat-option *ngFor="let stockItem of stockItems" [value]="stockItem.id">
+              {{ stockItem.name }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>inventory</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field class="search-field date-field" appearance="fill">
+          <mat-label>{{ 'GOODS_RECEIPTS.DATE_FROM' | translate }}</mat-label>
+          <input matInput [matDatepicker]="dateFromPicker" [(ngModel)]="dateFrom" (dateChange)="onDateFilterChange()" />
+          <mat-datepicker-toggle matIconSuffix [for]="dateFromPicker"></mat-datepicker-toggle>
+          <mat-datepicker #dateFromPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field class="search-field date-field" appearance="fill">
+          <mat-label>{{ 'GOODS_RECEIPTS.DATE_TO' | translate }}</mat-label>
+          <input matInput [matDatepicker]="dateToPicker" [(ngModel)]="dateTo" (dateChange)="onDateFilterChange()" />
+          <mat-datepicker-toggle matIconSuffix [for]="dateToPicker"></mat-datepicker-toggle>
+          <mat-datepicker #dateToPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field class="search-field" appearance="fill">
+          <mat-label>{{ 'GOODS_RECEIPTS.SEARCH_PLACEHOLDER' | translate }}</mat-label>
+          <input
+            matInput
+            [(ngModel)]="request.search"
+            (keyup.enter)="onSearchChange(request.search || '')"
+            [placeholder]="'GOODS_RECEIPTS.SEARCH_INPUT_PLACEHOLDER' | translate"
+          />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" (click)="onCreate()" class="add-button">
+          <mat-icon>add</mat-icon>
+          <span>{{ 'GOODS_RECEIPTS.NEW' | translate }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="48" color="primary"></mat-spinner>
+    <p>{{ 'GOODS_RECEIPTS.LOADING' | translate }}</p>
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-container">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <div class="table-card" *ngIf="!isLoading && !errorMessage">
+    <table mat-table [dataSource]="items">
+      <ng-container matColumnDef="number">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">tag</mat-icon>
+            {{ 'GOODS_RECEIPTS.TABLE.NUMBER' | translate }}
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let receipt">
+          <span class="category-name receipt-number">{{ receipt.number }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="receivedAt">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">event</mat-icon>
+            {{ 'GOODS_RECEIPTS.TABLE.RECEIVED_AT' | translate }}
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let receipt">
+          {{ receipt.receivedAtUtc | date: 'dd.MM.yyyy' : 'UTC' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="supplier">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">local_shipping</mat-icon>
+            {{ 'GOODS_RECEIPTS.TABLE.SUPPLIER' | translate }}
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let receipt">
+          <div class="supplier-cell">
+            <span>{{ receipt.supplierName }}</span>
+            @if (receipt.supplierDocumentNumber) {
+              <span class="supplier-document">{{ receipt.supplierDocumentNumber }}</span>
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="itemCount">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">format_list_numbered</mat-icon>
+            {{ 'GOODS_RECEIPTS.TABLE.ITEM_COUNT' | translate }}
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let receipt">
+          {{ receipt.itemCount }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="totalAmount">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">payments</mat-icon>
+            {{ 'GOODS_RECEIPTS.TABLE.TOTAL' | translate }}
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let receipt">
+          <span class="amount">{{ receipt.totalAmount | number: '1.2-2' }} KM</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">flag</mat-icon>
+            {{ 'GOODS_RECEIPTS.TABLE.STATUS' | translate }}
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let receipt">
+          <span class="receipt-status" [class.posted]="receipt.status === GoodsReceiptStatus.Posted">
+            {{ statusKeys[receipt.status] | translate }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">settings</mat-icon>
+            {{ 'GOODS_RECEIPTS.TABLE.ACTIONS' | translate }}
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let receipt">
+          <div class="action-buttons">
+            <button
+              mat-icon-button
+              color="primary"
+              (click)="onDetails(receipt)"
+              [matTooltip]="'GOODS_RECEIPTS.ACTIONS.DETAILS_TOOLTIP' | translate"
+              class="action-btn edit-btn"
+            >
+              <mat-icon>visibility</mat-icon>
+            </button>
+            @if (receipt.status === GoodsReceiptStatus.Draft) {
+              <button
+                mat-icon-button
+                color="primary"
+                (click)="onPost(receipt)"
+                [matTooltip]="'GOODS_RECEIPTS.ACTIONS.POST_TOOLTIP' | translate"
+                class="action-btn edit-btn"
+              >
+                <mat-icon>task_alt</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                color="primary"
+                (click)="onEdit(receipt)"
+                [matTooltip]="'GOODS_RECEIPTS.ACTIONS.EDIT_TOOLTIP' | translate"
+                class="action-btn edit-btn"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                color="warn"
+                (click)="onDelete(receipt)"
+                [matTooltip]="'GOODS_RECEIPTS.ACTIONS.DELETE_TOOLTIP' | translate"
+                class="action-btn delete-btn"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+      <tr mat-row *matRowDef="let row; columns: displayedColumns" class="data-row"></tr>
+
+      <tr class="mat-row no-data-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+          <div class="no-data-content">
+            <mat-icon>inbox</mat-icon>
+            <p>
+              <ng-container *ngIf="hasFilters; else noDataDefault">
+                {{ 'GOODS_RECEIPTS.NO_DATA_FILTER' | translate }}
+              </ng-container>
+              <ng-template #noDataDefault>
+                {{ 'GOODS_RECEIPTS.NO_DATA' | translate }}
+              </ng-template>
+            </p>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="paginator-wrapper">
+      <app-fit-paginator-bar [vm]="this"></app-fit-paginator-bar>
+    </div>
+  </div>
+</div>
