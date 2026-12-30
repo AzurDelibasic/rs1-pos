@@ -1,3 +1,5 @@
+using Market.Application.Modules.Inventory;
+using Market.Domain.Entities.Inventory;
 using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Shifts;
 
@@ -96,6 +98,20 @@ public sealed class AddOrderRefundCommandHandler(
         refund.RefundedAtUtc = now;
 
         order.Refunds.Add(refund);
+
+        if (request.ReturnToStock)
+        {
+            var productByItem = order.Items.ToDictionary(x => x.Id, x => x.ProductId);
+
+            await StockLedger.ApplyRecipesAsync(
+                ctx,
+                refund.Items.Select(x => new StockLedger.ProductLine(productByItem[x.OrderItemId], x.Quantity)),
+                StockMovementType.RefundReturn,
+                order.Id,
+                currentUser.UserId,
+                now,
+                ct);
+        }
 
         await ctx.SaveChangesAsync(ct);
 

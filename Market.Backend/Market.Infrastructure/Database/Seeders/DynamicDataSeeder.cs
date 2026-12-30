@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Market.Domain.Entities.Catalog;
 using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Identity;
+using Market.Domain.Entities.Inventory;
 using Market.Domain.Entities.Settings;
 using Market.Domain.Entities.Shifts;
 using Market.Domain.Entities.Venue;
@@ -24,6 +25,7 @@ public static class DynamicDataSeeder
         await SeedProductCategoriesAsync(context);
         await SeedUsersAsync(context);
         await SeedProductsAsync(context);
+        await SeedStockAsync(context);
         await SeedExchangeRatesAsync(context);
         await SeedRegionsAsync(context);
         await SeedTablesAsync(context);
@@ -189,6 +191,119 @@ public static class DynamicDataSeeder
 
         await context.SaveChangesAsync();
         Console.WriteLine("Dynamic seed: products and prices added.");
+    }
+
+    private static async Task SeedStockAsync(DatabaseContext context)
+    {
+        if (await context.StockItems.AnyAsync())
+            return;
+
+        var products = await context.Products.ToDictionaryAsync(p => p.Name);
+
+        if (products.Count == 0)
+            return;
+
+        var stockItems = new (string Name, StockUnitType Unit, decimal Quantity, decimal MinQuantity, bool AllowNegative)[]
+        {
+            ("Kafa u zrnu", StockUnitType.Kilogram, 5m, 1m, true),
+            ("Mlijeko", StockUnitType.Liter, 20m, 5m, true),
+            ("Čaj (kesica)", StockUnitType.Piece, 100m, 20m, false),
+            ("Čokolada u prahu", StockUnitType.Kilogram, 2m, 0.5m, true),
+            ("Coca-Cola 0,25", StockUnitType.Piece, 48m, 12m, false),
+            ("Fanta 0,25", StockUnitType.Piece, 14m, 12m, false),
+            ("Cedevita prah", StockUnitType.Kilogram, 2m, 0.5m, true),
+            ("Narandže", StockUnitType.Kilogram, 10m, 3m, true),
+            ("Kisela voda 0,25", StockUnitType.Piece, 48m, 12m, false),
+            ("Sarajevsko pivo 0,5", StockUnitType.Piece, 40m, 12m, false),
+            ("Heineken 0,33", StockUnitType.Piece, 24m, 12m, false),
+            ("Točeno pivo", StockUnitType.Liter, 30m, 10m, true),
+            ("Ćevapi", StockUnitType.Piece, 200m, 50m, false),
+            ("Meso za pljeskavicu", StockUnitType.Kilogram, 5m, 1m, true),
+            ("Somun", StockUnitType.Piece, 30m, 10m, false),
+            ("Luk", StockUnitType.Kilogram, 3m, 1m, true),
+            ("Krompir za pomfrit", StockUnitType.Kilogram, 15m, 5m, true),
+            ("Povrće za salatu", StockUnitType.Kilogram, 5m, 2m, true),
+            ("Tost hljeb", StockUnitType.Piece, 40m, 10m, false),
+            ("Šunka", StockUnitType.Kilogram, 2m, 0.5m, true),
+            ("Sir", StockUnitType.Kilogram, 0.4m, 0.5m, true),
+        };
+
+        var now = DateTime.UtcNow;
+        var created = new Dictionary<string, StockItemEntity>();
+
+        foreach (var item in stockItems)
+        {
+            var stockItem = new StockItemEntity
+            {
+                Name = item.Name,
+                Unit = item.Unit,
+                Quantity = item.Quantity,
+                MinQuantity = item.MinQuantity,
+                AllowNegative = item.AllowNegative,
+                IsActive = true
+            };
+
+            context.StockItems.Add(stockItem);
+            created[item.Name] = stockItem;
+
+            context.StockMovements.Add(new StockMovementEntity
+            {
+                StockItem = stockItem,
+                Type = StockMovementType.Initial,
+                Quantity = item.Quantity,
+                QuantityAfter = item.Quantity,
+                OccurredAtUtc = now.AddDays(-30)
+            });
+        }
+
+        var recipes = new (string Product, string StockItem, decimal Quantity)[]
+        {
+            ("Espresso", "Kafa u zrnu", 0.007m),
+            ("Produženi espresso", "Kafa u zrnu", 0.007m),
+            ("Makijato", "Kafa u zrnu", 0.007m),
+            ("Makijato", "Mlijeko", 0.03m),
+            ("Kapućino", "Kafa u zrnu", 0.007m),
+            ("Kapućino", "Mlijeko", 0.12m),
+            ("Bosanska kafa", "Kafa u zrnu", 0.01m),
+            ("Čaj", "Čaj (kesica)", 1m),
+            ("Topla čokolada", "Čokolada u prahu", 0.03m),
+            ("Topla čokolada", "Mlijeko", 0.2m),
+            ("Coca-Cola 0,25", "Coca-Cola 0,25", 1m),
+            ("Fanta 0,25", "Fanta 0,25", 1m),
+            ("Cedevita", "Cedevita prah", 0.02m),
+            ("Cijeđena narandža", "Narandže", 0.4m),
+            ("Kisela voda 0,25", "Kisela voda 0,25", 1m),
+            ("Sarajevsko pivo 0,5", "Sarajevsko pivo 0,5", 1m),
+            ("Heineken 0,33", "Heineken 0,33", 1m),
+            ("Točeno pivo 0,3", "Točeno pivo", 0.3m),
+            ("Ćevapi (10 kom)", "Ćevapi", 10m),
+            ("Ćevapi (10 kom)", "Somun", 1m),
+            ("Ćevapi (10 kom)", "Luk", 0.03m),
+            ("Pljeskavica", "Meso za pljeskavicu", 0.2m),
+            ("Pljeskavica", "Somun", 1m),
+            ("Pljeskavica", "Luk", 0.03m),
+            ("Pomfrit", "Krompir za pomfrit", 0.25m),
+            ("Miješana salata", "Povrće za salatu", 0.25m),
+            ("Tost sendvič", "Tost hljeb", 2m),
+            ("Tost sendvič", "Šunka", 0.03m),
+            ("Tost sendvič", "Sir", 0.03m),
+        };
+
+        foreach (var recipe in recipes)
+        {
+            if (!products.TryGetValue(recipe.Product, out var product) || !created.TryGetValue(recipe.StockItem, out var stockItem))
+                continue;
+
+            context.RecipeItems.Add(new RecipeItemEntity
+            {
+                ProductId = product.Id,
+                StockItem = stockItem,
+                Quantity = recipe.Quantity
+            });
+        }
+
+        await context.SaveChangesAsync();
+        Console.WriteLine("Dynamic seed: stock items and recipes added.");
     }
 
     /// <summary>
