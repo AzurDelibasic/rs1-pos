@@ -1,5 +1,7 @@
 ﻿using Market.Application.Abstractions;
 using Market.Domain.Entities.Finance;
+using Market.Domain.Entities.Inventory;
+using Market.Domain.Entities.Notifications;
 using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Settings;
 using Market.Domain.Entities.Shifts;
@@ -29,6 +31,10 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<PaymentEntity> Payments => Set<PaymentEntity>();
     public DbSet<RefundEntity> Refunds => Set<RefundEntity>();
     public DbSet<RefundItemEntity> RefundItems => Set<RefundItemEntity>();
+    public DbSet<StockItemEntity> StockItems => Set<StockItemEntity>();
+    public DbSet<RecipeItemEntity> RecipeItems => Set<RecipeItemEntity>();
+    public DbSet<StockMovementEntity> StockMovements => Set<StockMovementEntity>();
+    public DbSet<NotificationEntity> Notifications => Set<NotificationEntity>();
 
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)

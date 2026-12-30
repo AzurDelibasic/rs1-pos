@@ -15,6 +15,8 @@ import {myAuthData, myAuthGuard} from '../../core/guards/my-auth-guard';
 import {CashRegistersComponent} from './shifts/cash-registers/cash-registers.component';
 import {ShiftsComponent} from './shifts/shifts/shifts.component';
 import {CountriesComponent} from './settings/countries/countries.component';
+import {StockItemsComponent} from './inventory/stock-items/stock-items.component';
+import {RecipeItemsComponent} from './inventory/recipe-items/recipe-items.component';
 
 const routes: Routes = [
   {
@@ -56,6 +58,16 @@ const routes: Routes = [
       {
         path: 'shifts',
         component: ShiftsComponent,
+      },
+
+      // INVENTORY
+      {
+        path: 'stock-items',
+        component: StockItemsComponent,
+      },
+      {
+        path: 'recipe-items',
+        component: RecipeItemsComponent,
       },
 
       // FINANCE

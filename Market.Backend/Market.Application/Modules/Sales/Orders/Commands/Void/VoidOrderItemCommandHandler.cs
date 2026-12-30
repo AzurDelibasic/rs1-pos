@@ -1,3 +1,5 @@
+using Market.Application.Modules.Inventory;
+using Market.Domain.Entities.Inventory;
 using Market.Domain.Entities.Sales;
 
 namespace Market.Application.Modules.Sales.Orders.Commands.Void;
@@ -72,6 +74,18 @@ public sealed class VoidOrderItemCommandHandler(
         cancelled.CancelledAtUtc = now;
         cancelled.CancelledByUserId = currentUser.UserId;
         cancelled.ReturnedToStock = request.ReturnToStock;
+
+        if (!request.ReturnToStock)
+        {
+            await StockLedger.ApplyRecipesAsync(
+                ctx,
+                [new StockLedger.ProductLine(cancelled.ProductId, request.Quantity)],
+                StockMovementType.Waste,
+                order.Id,
+                currentUser.UserId,
+                now,
+                ct);
+        }
 
         OrderAccess.RecalculateTotal(order);
 

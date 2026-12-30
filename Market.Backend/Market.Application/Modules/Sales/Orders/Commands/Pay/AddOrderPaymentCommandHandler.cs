@@ -1,3 +1,5 @@
+using Market.Application.Modules.Inventory;
+using Market.Domain.Entities.Inventory;
 using Market.Domain.Entities.Sales;
 
 namespace Market.Application.Modules.Sales.Orders.Commands.Pay;
@@ -93,6 +95,15 @@ public sealed class AddOrderPaymentCommandHandler(
         {
             order.Status = OrderStatusType.Paid;
             order.ClosedAtUtc = now;
+
+            await StockLedger.ApplyRecipesAsync(
+                ctx,
+                activeItems.Select(x => new StockLedger.ProductLine(x.ProductId, x.Quantity)),
+                StockMovementType.Sale,
+                order.Id,
+                currentUser.UserId,
+                now,
+                ct);
         }
 
         await ctx.SaveChangesAsync(ct);

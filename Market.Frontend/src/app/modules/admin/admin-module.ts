@@ -24,6 +24,11 @@ import { CashRegistersComponent } from './shifts/cash-registers/cash-registers.c
 import { ShiftsComponent } from './shifts/shifts/shifts.component';
 import { CountryUpsertComponent } from './settings/countries/country-upsert/country-upsert.component';
 import { CountriesComponent } from './settings/countries/countries.component';
+import { StockItemsComponent } from './inventory/stock-items/stock-items.component';
+import { StockItemUpsertComponent } from './inventory/stock-items/stock-item-upsert/stock-item-upsert.component';
+import { StockMovementsDialogComponent } from './inventory/stock-items/stock-movements-dialog/stock-movements-dialog.component';
+import { RecipeItemsComponent } from './inventory/recipe-items/recipe-items.component';
+import { RecipeItemUpsertComponent } from './inventory/recipe-items/recipe-item-upsert/recipe-item-upsert.component';
 
 
 @NgModule({
@@ -47,6 +52,11 @@ import { CountriesComponent } from './settings/countries/countries.component';
     ShiftsComponent,
     CountryUpsertComponent,
     CountriesComponent,
+    StockItemsComponent,
+    StockItemUpsertComponent,
+    StockMovementsDialogComponent,
+    RecipeItemsComponent,
+    RecipeItemUpsertComponent,
   ],
   imports: [
     AdminRoutingModule,

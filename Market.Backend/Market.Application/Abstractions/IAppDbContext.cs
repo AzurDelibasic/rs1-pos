@@ -1,4 +1,6 @@
 ﻿using Market.Domain.Entities.Finance;
+using Market.Domain.Entities.Inventory;
+using Market.Domain.Entities.Notifications;
 using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Settings;
 using Market.Domain.Entities.Shifts;
@@ -33,6 +35,12 @@ public interface IAppDbContext
     DbSet<PaymentEntity> Payments { get; }
     DbSet<RefundEntity> Refunds { get; }
     DbSet<RefundItemEntity> RefundItems { get; }
+
+    DbSet<StockItemEntity> StockItems { get; }
+    DbSet<RecipeItemEntity> RecipeItems { get; }
+    DbSet<StockMovementEntity> StockMovements { get; }
+
+    DbSet<NotificationEntity> Notifications { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

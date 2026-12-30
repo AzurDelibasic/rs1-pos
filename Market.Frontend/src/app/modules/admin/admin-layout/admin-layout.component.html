@@ -33,6 +33,9 @@
 
       <!-- Language Selector -->
       <div class="language-selector">
+        @if (auth.isAdmin() || auth.isManager()) {
+        <app-notification-bell></app-notification-bell>
+        }
         <button mat-icon-button [matMenuTriggerFor]="langMenu" class="lang-button">
           <span class="flag-icon">{{ getCurrentLanguage()?.flag }}</span>
           <mat-icon>arrow_drop_down</mat-icon>
@@ -94,6 +97,22 @@
       <a mat-list-item routerLink="/admin/shifts" routerLinkActive="active">
         <mat-icon matListItemIcon>schedule</mat-icon>
         <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.SHIFTS' | translate }}</span>
+      </a>
+
+      <mat-divider></mat-divider>
+
+      <div class="nav-section-title">
+        {{ 'ADMIN_PANEL.MENU.INVENTORY' | translate }}
+      </div>
+
+      <a mat-list-item routerLink="/admin/stock-items" routerLinkActive="active">
+        <mat-icon matListItemIcon>inventory</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.STOCK_ITEMS' | translate }}</span>
+      </a>
+
+      <a mat-list-item routerLink="/admin/recipe-items" routerLinkActive="active">
+        <mat-icon matListItemIcon>menu_book</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.RECIPE_ITEMS' | translate }}</span>
       </a>
 
       <a mat-list-item routerLink="/pos">
