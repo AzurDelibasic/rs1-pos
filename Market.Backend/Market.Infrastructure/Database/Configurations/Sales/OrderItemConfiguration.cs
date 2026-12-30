@@ -34,6 +34,16 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItemEntity>
             .IsRequired();
 
         builder
+            .Property(x => x.CancelReason)
+            .HasMaxLength(OrderItemEntity.Constraints.CancelReasonMaxLength);
+
+        builder
+            .HasOne(x => x.CancelledByUser)
+            .WithMany()
+            .HasForeignKey(x => x.CancelledByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder
             .HasOne(x => x.Order)
             .WithMany(x => x.Items)
             .HasForeignKey(x => x.OrderId)

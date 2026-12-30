@@ -44,4 +44,5 @@ public sealed class GetTableOrderQueryDtoItem
     public required OrderItemStatusType Status { get; init; }
     public DateTime? SentAtUtc { get; init; }
     public int? RoundNumber { get; init; }
+    public string? CancelReason { get; init; }
 }

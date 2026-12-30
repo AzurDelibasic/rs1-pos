@@ -38,7 +38,6 @@ public sealed class GetTableOrderQueryHandler(IAppDbContext ctx, IAppCurrentUser
                     })
                     .ToList(),
                 Items = x.Items
-                    .Where(i => i.Status != OrderItemStatusType.Cancelled)
                     .OrderBy(i => i.Id)
                     .Select(i => new GetTableOrderQueryDtoItem
                     {
@@ -51,7 +50,8 @@ public sealed class GetTableOrderQueryHandler(IAppDbContext ctx, IAppCurrentUser
                         Total = i.Total,
                         Status = i.Status,
                         SentAtUtc = i.SentAtUtc,
-                        RoundNumber = i.RoundNumber
+                        RoundNumber = i.RoundNumber,
+                        CancelReason = i.CancelReason
                     })
                     .ToList()
             })

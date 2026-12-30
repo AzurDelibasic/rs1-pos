@@ -453,7 +453,8 @@
       "ADMIN_PANEL": "Admin panel",
       "MANAGEMENT": "Upravljanje",
       "MY_PROFILE": "Moj profil",
-      "LOGOUT": "Odjava"
+      "LOGOUT": "Odjava",
+      "RECEIPTS": "Računi"
     },
     "FLOOR_PLAN": {
       "TITLE": "Raspored stolova",
@@ -492,7 +493,11 @@
       "BILL": "Račun",
       "OPENED_AT": "otvoren u",
       "NO_BILL": "Dodajte artikal da otvorite račun",
-      "PAY_REST": "Naplati ostatak"
+      "PAY_REST": "Naplati ostatak",
+      "CANCELLED": "Stornirano",
+      "VOID_TOOLTIP": "Storniraj stavku",
+      "VOID_SUCCESS": "Stornirano {{amount}} KM. Novi iznos računa: {{total}} KM",
+      "VOID_ORDER_CANCELLED": "Sve stavke su stornirane. Račun je otkazan, a sto je slobodan."
     },
     "PAYMENT": {
       "TITLE": "Naplata računa",
@@ -517,6 +522,68 @@
       "SUCCESS_PAID": "Račun je naplaćen. Kusur: {{change}} KM",
       "SUCCESS_PARTIAL": "Uplata je evidentirana. Preostalo: {{remaining}} KM",
       "ERROR_LOAD_CURRENCIES": "Greška pri učitavanju valuta."
+    },
+    "VOID": {
+      "TITLE": "Storno stavke",
+      "QUANTITY": "Količina za storno",
+      "MAX": "Najviše {{max}}",
+      "REASON": "Razlog storna",
+      "QUICK_REASONS": {
+        "CHANGED_MIND": "Gost se predomislio",
+        "WRONG_ENTRY": "Pogrešno otkucano",
+        "COMPLAINT": "Reklamacija gosta"
+      },
+      "RETURN_TO_STOCK": "Vrati robu na zalihu",
+      "RETURN_TO_STOCK_HINT": "Označite ako artikal nije pripremljen ili je neotvoren.",
+      "AMOUNT": "Iznos storna",
+      "CANCEL": "Otkaži",
+      "CONFIRM": "Storniraj"
+    },
+    "RECEIPTS": {
+      "TITLE": "Naplaćeni računi",
+      "SEARCH_PLACEHOLDER": "Pretraži račune",
+      "SEARCH_INPUT_PLACEHOLDER": "Broj računa ili sto...",
+      "DATE_FROM": "Datum od",
+      "DATE_TO": "Datum do",
+      "ONLY_WITH_REFUNDS": "Samo s povratom",
+      "LOADING": "Učitavanje računa...",
+      "ERROR_LOAD_LIST": "Greška pri učitavanju računa.",
+      "NO_DATA": "Nema naplaćenih računa",
+      "NO_DATA_FILTER": "Nema rezultata za odabrane filtere",
+      "TABLE": {
+        "CLOSED_AT": "Naplaćen",
+        "REFERENCE": "Račun",
+        "TABLE": "Sto",
+        "WAITER": "Konobar",
+        "TOTAL": "Iznos",
+        "REFUNDED": "Vraćeno",
+        "ACTIONS": "Akcije"
+      },
+      "ACTIONS": {
+        "REFUND_TOOLTIP": "Povrat novca"
+      },
+      "REFUND_SUCCESS": "Povrat je evidentiran: {{amount}} {{symbol}} ({{base}} KM)."
+    },
+    "REFUND": {
+      "TITLE": "Povrat za račun",
+      "ITEMS": "Stavke za povrat",
+      "SELECT_ALL": "Vrati sve",
+      "SOLD": "prodano {{sold}}",
+      "REFUNDED": "vraćeno {{refunded}}",
+      "ALL": "Sve",
+      "CANCELLED": "stornirano",
+      "NOTHING_LEFT": "Sve stavke ovog računa su već vraćene.",
+      "REASON": "Razlog povrata",
+      "RETURN_TO_STOCK_HINT": "Označite ako je roba vraćena neotvorena i može se ponovo prodati.",
+      "TOTAL_BASE": "Za povrat",
+      "TOTAL_CURRENCY": "Isplatiti gostu",
+      "PREVIOUS": "Prethodni povrati",
+      "CANCEL": "Zatvori",
+      "CONFIRM": "Evidentiraj povrat",
+      "CONFIRM_TITLE": "Potvrda povrata",
+      "CONFIRM_MESSAGE": "Vratiti gostu {{amount}} {{symbol}} za račun {{reference}}? Povrat se naknadno ne može poništiti.",
+      "SELECT_ITEMS": "Odaberite barem jednu stavku za povrat.",
+      "ERROR_LOAD": "Greška pri učitavanju računa."
     }
   },
   "PRODUCTS": {

@@ -59,6 +59,11 @@
         <span matListItemTitle>{{ 'POS.MENU.FLOOR_PLAN' | translate }}</span>
       </a>
 
+      <a mat-list-item routerLink="/pos/receipts" routerLinkActive="active">
+        <mat-icon matListItemIcon>receipt_long</mat-icon>
+        <span matListItemTitle>{{ 'POS.MENU.RECEIPTS' | translate }}</span>
+      </a>
+
       <mat-divider></mat-divider>
 
       @if (auth.isAdmin()) {

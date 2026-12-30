@@ -24,6 +24,9 @@ public sealed class GetCurrentShiftQueryHandler(IAppDbContext context, IAppCurre
                 ExpectedCash = x.OpeningCash + (context.Payments
                     .Where(p => p.ShiftId == x.Id && p.Method == PaymentMethodType.Cash)
                     .Sum(p => (decimal?)p.AmountInBase) ?? 0)
+                    - (context.Refunds
+                    .Where(r => r.ShiftId == x.Id && r.Method == PaymentMethodType.Cash)
+                    .Sum(r => (decimal?)r.AmountInBase) ?? 0)
             })
             .FirstOrDefaultAsync(cancellationToken);
     }

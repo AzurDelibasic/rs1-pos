@@ -453,7 +453,8 @@
       "ADMIN_PANEL": "Admin panel",
       "MANAGEMENT": "Management",
       "MY_PROFILE": "My profile",
-      "LOGOUT": "Logout"
+      "LOGOUT": "Logout",
+      "RECEIPTS": "Receipts"
     },
     "FLOOR_PLAN": {
       "TITLE": "Floor plan",
@@ -492,7 +493,11 @@
       "BILL": "Bill",
       "OPENED_AT": "opened at",
       "NO_BILL": "Add a product to open the bill",
-      "PAY_REST": "Charge remaining"
+      "PAY_REST": "Charge remaining",
+      "CANCELLED": "Voided",
+      "VOID_TOOLTIP": "Void item",
+      "VOID_SUCCESS": "Voided {{amount}} KM. New bill total: {{total}} KM",
+      "VOID_ORDER_CANCELLED": "All items were voided. The bill is cancelled and the table is free."
     },
     "PAYMENT": {
       "TITLE": "Payment for bill",
@@ -517,6 +522,68 @@
       "SUCCESS_PAID": "The bill has been paid. Change: {{change}} KM",
       "SUCCESS_PARTIAL": "Payment recorded. Remaining: {{remaining}} KM",
       "ERROR_LOAD_CURRENCIES": "Error loading currencies."
+    },
+    "VOID": {
+      "TITLE": "Void item",
+      "QUANTITY": "Quantity to void",
+      "MAX": "At most {{max}}",
+      "REASON": "Void reason",
+      "QUICK_REASONS": {
+        "CHANGED_MIND": "Guest changed their mind",
+        "WRONG_ENTRY": "Entered by mistake",
+        "COMPLAINT": "Guest complaint"
+      },
+      "RETURN_TO_STOCK": "Return goods to stock",
+      "RETURN_TO_STOCK_HINT": "Check if the item was not prepared or is unopened.",
+      "AMOUNT": "Void amount",
+      "CANCEL": "Cancel",
+      "CONFIRM": "Void"
+    },
+    "RECEIPTS": {
+      "TITLE": "Paid receipts",
+      "SEARCH_PLACEHOLDER": "Search receipts",
+      "SEARCH_INPUT_PLACEHOLDER": "Receipt number or table...",
+      "DATE_FROM": "Date from",
+      "DATE_TO": "Date to",
+      "ONLY_WITH_REFUNDS": "Only with refunds",
+      "LOADING": "Loading receipts...",
+      "ERROR_LOAD_LIST": "Error loading receipts.",
+      "NO_DATA": "No paid receipts",
+      "NO_DATA_FILTER": "No results for the selected filters",
+      "TABLE": {
+        "CLOSED_AT": "Paid at",
+        "REFERENCE": "Receipt",
+        "TABLE": "Table",
+        "WAITER": "Waiter",
+        "TOTAL": "Amount",
+        "REFUNDED": "Refunded",
+        "ACTIONS": "Actions"
+      },
+      "ACTIONS": {
+        "REFUND_TOOLTIP": "Refund"
+      },
+      "REFUND_SUCCESS": "Refund recorded: {{amount}} {{symbol}} ({{base}} KM)."
+    },
+    "REFUND": {
+      "TITLE": "Refund for receipt",
+      "ITEMS": "Items to refund",
+      "SELECT_ALL": "Refund all",
+      "SOLD": "sold {{sold}}",
+      "REFUNDED": "refunded {{refunded}}",
+      "ALL": "All",
+      "CANCELLED": "voided",
+      "NOTHING_LEFT": "All items on this receipt were already refunded.",
+      "REASON": "Refund reason",
+      "RETURN_TO_STOCK_HINT": "Check if the goods came back unopened and can be sold again.",
+      "TOTAL_BASE": "To refund",
+      "TOTAL_CURRENCY": "Pay out to guest",
+      "PREVIOUS": "Previous refunds",
+      "CANCEL": "Close",
+      "CONFIRM": "Record refund",
+      "CONFIRM_TITLE": "Confirm refund",
+      "CONFIRM_MESSAGE": "Refund {{amount}} {{symbol}} to the guest for receipt {{reference}}? A refund cannot be undone.",
+      "SELECT_ITEMS": "Select at least one item to refund.",
+      "ERROR_LOAD": "Error loading the receipt."
     }
   },
   "PRODUCTS": {
