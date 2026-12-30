@@ -28,6 +28,7 @@ public sealed class CreateStockItemCommandHandler(
                 [new StockLedger.StockChange(stockItem, request.Quantity)],
                 StockMovementType.Initial,
                 null,
+                null,
                 currentUser.UserId,
                 null,
                 timeProvider.GetUtcNow().UtcDateTime,

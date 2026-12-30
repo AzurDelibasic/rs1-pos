@@ -40,6 +40,10 @@ public interface IAppDbContext
     DbSet<RecipeItemEntity> RecipeItems { get; }
     DbSet<StockMovementEntity> StockMovements { get; }
 
+    DbSet<GoodsReceiptEntity> GoodsReceipts { get; }
+
+    DbSet<GoodsReceiptItemEntity> GoodsReceiptItems { get; }
+
     DbSet<NotificationEntity> Notifications { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);

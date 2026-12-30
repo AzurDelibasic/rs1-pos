@@ -20,6 +20,10 @@ public class StockMovementEntity : BaseEntity
 
     public OrderEntity? Order { get; set; }
 
+    public int? GoodsReceiptId { get; set; }
+
+    public GoodsReceiptEntity? GoodsReceipt { get; set; }
+
     public int? UserId { get; set; }
 
     public MarketUserEntity? User { get; set; }
