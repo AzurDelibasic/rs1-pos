@@ -1,0 +1,178 @@
+<h2 mat-dialog-title>
+  {{ 'POS.REFUND.TITLE' | translate }} {{ data.referenceNumber }}
+</h2>
+
+<mat-dialog-content>
+  @if (isLoading && !form) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  }
+
+  @if (form && order) {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" id="refund-form" class="refund-form">
+      @if (errorMessage) {
+        <div class="error-banner">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <div class="order-meta">
+        <span><mat-icon>table_restaurant</mat-icon> {{ order.tableLabel }}</span>
+        <span><mat-icon>person</mat-icon> {{ order.waiterFullName }}</span>
+        <span><mat-icon>event</mat-icon> {{ order.closedAtUtc | date: 'dd.MM.yyyy HH:mm' }}</span>
+        <span><mat-icon>payments</mat-icon> {{ order.totalAmount | number: '1.2-2' }} KM</span>
+      </div>
+
+      <div class="section-title">
+        <span>{{ 'POS.REFUND.ITEMS' | translate }}</span>
+        @if (hasAvailable) {
+          <a href="javascript:void(0)" (click)="onSelectAll()">{{ 'POS.REFUND.SELECT_ALL' | translate }}</a>
+        }
+      </div>
+
+      @if (!hasAvailable) {
+        <div class="nothing-left">
+          <mat-icon>task_alt</mat-icon>
+          {{ 'POS.REFUND.NOTHING_LEFT' | translate }}
+        </div>
+      }
+
+      <ul class="refund-lines">
+        @for (line of lines; track line.item.id) {
+          <li class="refund-line" [class.disabled]="line.available <= 0" [class.selected]="line.quantity > 0">
+            <div class="line-info">
+              <strong>{{ line.item.productName }}</strong>
+              <span>
+                {{ line.item.unitPrice | number: '1.2-2' }} KM ·
+                {{ 'POS.REFUND.SOLD' | translate: { sold: (line.item.quantity | number: '1.0-3') } }}
+                @if (line.item.refundedQuantity > 0) {
+                  · <em>{{ 'POS.REFUND.REFUNDED' | translate: { refunded: (line.item.refundedQuantity | number: '1.0-3') } }}</em>
+                }
+              </span>
+            </div>
+            @if (line.available > 0) {
+              <div class="qty-controls">
+                <button mat-icon-button type="button" (click)="onDecrease(line)" [disabled]="line.quantity <= 0">
+                  <mat-icon>remove</mat-icon>
+                </button>
+                <span class="qty">{{ line.quantity | number: '1.0-3' }}</span>
+                <button mat-icon-button type="button" (click)="onIncrease(line)" [disabled]="line.quantity >= line.available">
+                  <mat-icon>add</mat-icon>
+                </button>
+                <button mat-button type="button" class="all-button" (click)="onAll(line)">{{ 'POS.REFUND.ALL' | translate }}</button>
+              </div>
+            }
+            <span class="line-total">{{ lineTotal(line) | number: '1.2-2' }}</span>
+          </li>
+        }
+        @for (item of cancelledItems; track item.id) {
+          <li class="refund-line cancelled" [matTooltip]="item.cancelReason ?? ''">
+            <div class="line-info">
+              <strong>{{ item.productName }}</strong>
+              <span>{{ item.quantity | number: '1.0-3' }} × {{ item.unitPrice | number: '1.2-2' }} KM · {{ 'POS.REFUND.CANCELLED' | translate }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+
+      @if (hasAvailable) {
+        <div class="toggles">
+          <mat-button-toggle-group formControlName="currencyCode">
+            @for (currency of currencies; track currency.code) {
+              <mat-button-toggle [value]="currency.code">{{ currency.code }} ({{ currency.symbol }})</mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+
+          <mat-button-toggle-group formControlName="method">
+            <mat-button-toggle [value]="PaymentMethodType.Cash">
+              <mat-icon>payments</mat-icon> {{ 'POS.PAYMENT.CASH' | translate }}
+            </mat-button-toggle>
+            <mat-button-toggle [value]="PaymentMethodType.Card">
+              <mat-icon>credit_card</mat-icon> {{ 'POS.PAYMENT.CARD' | translate }}
+            </mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+
+        @if (selectedCurrency && !selectedCurrency.isBase) {
+          <div class="rate-info">
+            {{ 'POS.PAYMENT.RATE' | translate: { code: selectedCurrency.code, rate: (rate | number: '1.2-6'), base: baseCurrency?.symbol } }}
+          </div>
+        }
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'POS.REFUND.REASON' | translate }}</mat-label>
+          <textarea matInput rows="2" formControlName="reason" [maxlength]="formService.reasonMaxLength"></textarea>
+          <mat-hint align="end">{{ form.controls.reason.value.length }} / {{ formService.reasonMaxLength }}</mat-hint>
+          <mat-error><app-fit-field-error [control]="form.controls.reason" /></mat-error>
+        </mat-form-field>
+
+        <mat-checkbox formControlName="returnToStock">
+          {{ 'POS.VOID.RETURN_TO_STOCK' | translate }}
+        </mat-checkbox>
+        <p class="stock-hint">{{ 'POS.REFUND.RETURN_TO_STOCK_HINT' | translate }}</p>
+
+        <div class="totals">
+          <div class="result-box">
+            <span>{{ 'POS.REFUND.TOTAL_BASE' | translate }}</span>
+            <strong>{{ totalInBase | number: '1.2-2' }} {{ baseCurrency?.symbol }}</strong>
+          </div>
+          <div class="result-box payout">
+            <span>{{ 'POS.REFUND.TOTAL_CURRENCY' | translate }}</span>
+            <strong>{{ totalInCurrency | number: '1.2-2' }} {{ selectedCurrency?.symbol }}</strong>
+          </div>
+        </div>
+      }
+
+      @if (order.refunds.length > 0) {
+        <div class="section-title">
+          <span>{{ 'POS.REFUND.PREVIOUS' | translate }}</span>
+        </div>
+        <ul class="previous-refunds">
+          @for (refund of order.refunds; track refund.id) {
+            <li>
+              <mat-icon>{{ refund.method === PaymentMethodType.Card ? 'credit_card' : 'payments' }}</mat-icon>
+              <div class="refund-text">
+                <strong>
+                  {{ refund.amount | number: '1.2-2' }} {{ refund.currencySymbol }}
+                  @if (refund.exchangeRate !== 1) {
+                    <small>(× {{ refund.exchangeRate | number: '1.2-6' }} = {{ refund.amountInBase | number: '1.2-2' }} KM)</small>
+                  }
+                </strong>
+                <span>{{ refund.reason }} · {{ refund.refundedByFullName }} · {{ refund.refundedAtUtc | date: 'dd.MM. HH:mm' }}</span>
+              </div>
+              @if (refund.returnToStock) {
+                <mat-icon class="stock-icon" [matTooltip]="'POS.VOID.RETURN_TO_STOCK' | translate">inventory_2</mat-icon>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isLoading && !!form">
+    <mat-icon>close</mat-icon>
+    {{ 'POS.REFUND.CANCEL' | translate }}
+  </button>
+
+  @if (hasAvailable) {
+    <button
+      mat-raised-button
+      color="warn"
+      type="submit"
+      form="refund-form"
+      [disabled]="!form || form.invalid || isLoading || !hasSelection"
+    >
+      @if (isLoading) {
+        <mat-spinner diameter="20"></mat-spinner>
+      } @else {
+        <mat-icon>undo</mat-icon>
+      }
+      {{ 'POS.REFUND.CONFIRM' | translate }}
+    </button>
+  }
+</mat-dialog-actions>

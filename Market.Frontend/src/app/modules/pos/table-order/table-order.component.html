@@ -95,7 +95,7 @@
       </div>
     </div>
 
-    @if (!order || order.items.length === 0) {
+    @if (!order || activeItemsCount === 0) {
       <div class="order-empty">
         <mat-icon>add_shopping_cart</mat-icon>
         <p>{{ 'POS.TABLE_ORDER.ORDER_EMPTY' | translate }}</p>
@@ -130,11 +130,20 @@
             @if (isExpanded(round)) {
               <ul class="order-items">
                 @for (item of round.items; track item.id) {
-                  <li class="order-item">
+                  <li
+                    class="order-item"
+                    [class.cancelled]="item.status === OrderItemStatusType.Cancelled"
+                    [matTooltip]="item.cancelReason ?? ''"
+                  >
                     <mat-icon class="station-icon">{{ item.station === ProductStationType.Kitchen ? 'restaurant' : 'local_bar' }}</mat-icon>
                     <div class="item-info">
                       <span class="item-name">{{ item.productName }}</span>
-                      <span class="item-price">{{ item.unitPrice | number: '1.2-2' }} KM</span>
+                      <span class="item-price">
+                        {{ item.unitPrice | number: '1.2-2' }} KM
+                        @if (item.status === OrderItemStatusType.Cancelled) {
+                          · <span class="cancelled-badge">{{ 'POS.TABLE_ORDER.CANCELLED' | translate }}</span>
+                        }
+                      </span>
                     </div>
                     @if (item.status === OrderItemStatusType.New) {
                       <div class="qty-controls">
@@ -148,6 +157,18 @@
                       </div>
                     } @else {
                       <span class="item-qty sent-qty">{{ item.quantity | number: '1.0-3' }} ×</span>
+                      @if (item.status === OrderItemStatusType.Sent) {
+                        <button
+                          mat-icon-button
+                          type="button"
+                          class="void-button"
+                          (click)="onVoid(item)"
+                          [disabled]="isBusy"
+                          [matTooltip]="'POS.TABLE_ORDER.VOID_TOOLTIP' | translate"
+                        >
+                          <mat-icon>block</mat-icon>
+                        </button>
+                      }
                     }
                     <span class="item-total">{{ item.total | number: '1.2-2' }}</span>
                   </li>

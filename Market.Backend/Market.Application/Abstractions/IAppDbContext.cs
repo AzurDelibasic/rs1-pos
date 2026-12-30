@@ -31,6 +31,8 @@ public interface IAppDbContext
     DbSet<OrderEntity> Orders { get; }
     DbSet<OrderItemEntity> OrderItems { get; }
     DbSet<PaymentEntity> Payments { get; }
+    DbSet<RefundEntity> Refunds { get; }
+    DbSet<RefundItemEntity> RefundItems { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

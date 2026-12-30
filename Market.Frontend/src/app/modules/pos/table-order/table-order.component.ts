@@ -23,12 +23,14 @@ import { allItemsPaging } from '../../../core/models/paging/paging-utils';
 import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
 import { OrdersApiService } from '../../../api-services/orders/orders-api.service';
 import { PaymentDialogComponent, PaymentDialogData } from '../payment-dialog/payment-dialog.component';
+import { VoidItemDialogComponent, VoidItemDialogData } from '../void-item-dialog/void-item-dialog.component';
 import {
   GetTableOrderQueryDto,
   AddOrderPaymentCommandDto,
   GetTableOrderQueryDtoItem,
   OrderItemStatusType,
-  PaymentMethodType
+  PaymentMethodType,
+  VoidOrderItemCommandDto
 } from '../../../api-services/orders/orders-api.model';
 
 export interface OrderRound {
@@ -139,12 +141,13 @@ export class TableOrderComponent extends BaseComponent implements OnInit {
       return [];
     }
 
-    const sent = this.order.items.filter(i => i.status === OrderItemStatusType.Sent && i.roundNumber !== null);
+    const sent = this.order.items.filter(i => i.status !== OrderItemStatusType.New && i.roundNumber !== null);
     const numbers = [...new Set(sent.map(i => i.roundNumber as number))].sort((a, b) => a - b);
 
     const rounds: OrderRound[] = numbers.map(number => {
       const items = sent.filter(i => i.roundNumber === number);
-      return { number, sentAtUtc: items[0].sentAtUtc, items, total: items.reduce((sum, i) => sum + i.total, 0) };
+      const active = items.filter(i => i.status !== OrderItemStatusType.Cancelled);
+      return { number, sentAtUtc: items[0].sentAtUtc, items, total: active.reduce((sum, i) => sum + i.total, 0) };
     });
 
     const newItems = this.order.items.filter(i => i.status === OrderItemStatusType.New);
@@ -175,11 +178,56 @@ export class TableOrderComponent extends BaseComponent implements OnInit {
   }
 
   itemsCount(round: OrderRound): number {
-    return round.items.reduce((sum, i) => sum + i.quantity, 0);
+    return round.items
+      .filter(i => i.status !== OrderItemStatusType.Cancelled)
+      .reduce((sum, i) => sum + i.quantity, 0);
+  }
+
+  get activeItemsCount(): number {
+    return this.order?.items.filter(i => i.status !== OrderItemStatusType.Cancelled).length ?? 0;
   }
 
   get canPay(): boolean {
-    return !!this.order && this.order.items.length > 0 && this.newItemsCount === 0;
+    return !!this.order && this.activeItemsCount > 0 && this.newItemsCount === 0;
+  }
+
+  onVoid(item: GetTableOrderQueryDtoItem): void {
+    if (!this.order) {
+      return;
+    }
+
+    const data: VoidItemDialogData = {
+      orderId: this.order.id,
+      referenceNumber: this.order.referenceNumber,
+      item,
+    };
+
+    const dialogRef = this.dialog.open(VoidItemDialogComponent, {
+      width: '520px',
+      maxWidth: '95vw',
+      panelClass: 'void-item-dialog',
+      autoFocus: false,
+      disableClose: false,
+      data,
+    });
+
+    dialogRef.afterClosed().subscribe((result: VoidOrderItemCommandDto | null) => {
+      if (!result) {
+        return;
+      }
+
+      if (result.isOrderCancelled) {
+        this.toaster.success(this.translate.instant('POS.TABLE_ORDER.VOID_ORDER_CANCELLED'));
+        this.router.navigate(['/pos/floor-plan']);
+        return;
+      }
+
+      this.toaster.success(this.translate.instant('POS.TABLE_ORDER.VOID_SUCCESS', {
+        amount: formatNumber(result.voidedAmount, this.locale, '1.2-2'),
+        total: formatNumber(result.totalAmount, this.locale, '1.2-2'),
+      }));
+      this.reloadOrder();
+    });
   }
 
   onPay(): void {

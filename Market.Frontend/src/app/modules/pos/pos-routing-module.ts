@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { PosLayoutComponent } from './pos-layout/pos-layout.component';
 import { FloorPlanComponent } from './floor-plan/floor-plan.component';
 import { TableOrderComponent } from './table-order/table-order.component';
+import { ReceiptsComponent } from './receipts/receipts.component';
 import { MyProfileComponent } from '../account/my-profile/my-profile.component';
 
 const routes: Routes = [
@@ -17,6 +18,10 @@ const routes: Routes = [
       {
         path: 'tables/:tableId',
         component: TableOrderComponent,
+      },
+      {
+        path: 'receipts',
+        component: ReceiptsComponent,
       },
       {
         path: 'profile',

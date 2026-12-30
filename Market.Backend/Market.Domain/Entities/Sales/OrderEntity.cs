@@ -35,6 +35,8 @@ public class OrderEntity : BaseEntity
 
     public ICollection<PaymentEntity> Payments { get; private set; } = new List<PaymentEntity>();
 
+    public ICollection<RefundEntity> Refunds { get; private set; } = new List<RefundEntity>();
+
     public static class Constraints
     {
         public const int ReferenceNumberMaxLength = 20;

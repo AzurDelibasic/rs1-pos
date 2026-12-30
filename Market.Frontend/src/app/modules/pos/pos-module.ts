@@ -8,6 +8,9 @@ import { FloorPlanComponent } from './floor-plan/floor-plan.component';
 import { OpenShiftDialogComponent } from './open-shift-dialog/open-shift-dialog.component';
 import { TableOrderComponent } from './table-order/table-order.component';
 import { PaymentDialogComponent } from './payment-dialog/payment-dialog.component';
+import { VoidItemDialogComponent } from './void-item-dialog/void-item-dialog.component';
+import { ReceiptsComponent } from './receipts/receipts.component';
+import { RefundDialogComponent } from './refund-dialog/refund-dialog.component';
 
 @NgModule({
   declarations: [
@@ -16,6 +19,9 @@ import { PaymentDialogComponent } from './payment-dialog/payment-dialog.componen
     OpenShiftDialogComponent,
     TableOrderComponent,
     PaymentDialogComponent,
+    VoidItemDialogComponent,
+    ReceiptsComponent,
+    RefundDialogComponent,
   ],
   imports: [
     PosRoutingModule,

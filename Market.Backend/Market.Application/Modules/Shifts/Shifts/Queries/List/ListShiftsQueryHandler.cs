@@ -49,6 +49,9 @@ public sealed class ListShiftsQueryHandler(IAppDbContext ctx, IAppCurrentUser ap
                     ? x.OpeningCash + (ctx.Payments
                         .Where(p => p.ShiftId == x.Id && p.Method == PaymentMethodType.Cash)
                         .Sum(p => (decimal?)p.AmountInBase) ?? 0)
+                      - (ctx.Refunds
+                        .Where(r => r.ShiftId == x.Id && r.Method == PaymentMethodType.Cash)
+                        .Sum(r => (decimal?)r.AmountInBase) ?? 0)
                     : x.ExpectedCash,
                 CountedCash = x.CountedCash,
                 Difference = x.Difference,

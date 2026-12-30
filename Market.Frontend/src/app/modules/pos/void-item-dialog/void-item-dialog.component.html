@@ -1,0 +1,77 @@
+<h2 mat-dialog-title>
+  {{ 'POS.VOID.TITLE' | translate }} · {{ data.referenceNumber }}
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" id="void-item-form" class="void-form">
+    @if (errorMessage) {
+      <div class="error-banner">
+        <mat-icon>error</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <div class="item-box">
+      <mat-icon>receipt</mat-icon>
+      <div class="item-text">
+        <strong>{{ data.item.productName }}</strong>
+        <span>{{ data.item.quantity | number: '1.0-3' }} × {{ data.item.unitPrice | number: '1.2-2' }} KM</span>
+      </div>
+      <span class="item-total">{{ data.item.total | number: '1.2-2' }} KM</span>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'POS.VOID.QUANTITY' | translate }}</mat-label>
+      <input matInput type="number" min="0.001" [max]="data.item.quantity" step="1" formControlName="quantity" />
+      <mat-hint>{{ 'POS.VOID.MAX' | translate: { max: (data.item.quantity | number: '1.0-3') } }}</mat-hint>
+      <mat-error><app-fit-field-error [control]="form.controls.quantity" /></mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'POS.VOID.REASON' | translate }}</mat-label>
+      <textarea matInput rows="2" formControlName="reason" [maxlength]="formService.reasonMaxLength"></textarea>
+      <mat-hint align="end">{{ form.controls.reason.value.length }} / {{ formService.reasonMaxLength }}</mat-hint>
+      <mat-error><app-fit-field-error [control]="form.controls.reason" /></mat-error>
+    </mat-form-field>
+
+    <div class="quick-reasons">
+      @for (reason of quickReasons; track reason) {
+        <button mat-stroked-button type="button" (click)="onQuickReason(reason)">
+          {{ reason | translate }}
+        </button>
+      }
+    </div>
+
+    <mat-checkbox formControlName="returnToStock" class="stock-checkbox">
+      {{ 'POS.VOID.RETURN_TO_STOCK' | translate }}
+    </mat-checkbox>
+    <p class="stock-hint">{{ 'POS.VOID.RETURN_TO_STOCK_HINT' | translate }}</p>
+
+    <div class="result-box">
+      <span>{{ 'POS.VOID.AMOUNT' | translate }}</span>
+      <strong>− {{ voidAmount | number: '1.2-2' }} KM</strong>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isLoading">
+    <mat-icon>close</mat-icon>
+    {{ 'POS.VOID.CANCEL' | translate }}
+  </button>
+
+  <button
+    mat-raised-button
+    color="warn"
+    type="submit"
+    form="void-item-form"
+    [disabled]="form.invalid || isLoading"
+  >
+    @if (isLoading) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      <mat-icon>block</mat-icon>
+    }
+    {{ 'POS.VOID.CONFIRM' | translate }}
+  </button>
+</mat-dialog-actions>

@@ -31,7 +31,11 @@ public sealed class CloseShiftCommandHandler(IAppDbContext context, IAppCurrentU
             .Where(x => x.ShiftId == shift.Id && x.Method == PaymentMethodType.Cash)
             .SumAsync(x => (decimal?)x.AmountInBase, cancellationToken) ?? 0;
 
-        var expectedCash = shift.OpeningCash + cashPayments;
+        var cashRefunds = await context.Refunds
+            .Where(x => x.ShiftId == shift.Id && x.Method == PaymentMethodType.Cash)
+            .SumAsync(x => (decimal?)x.AmountInBase, cancellationToken) ?? 0;
+
+        var expectedCash = shift.OpeningCash + cashPayments - cashRefunds;
 
         shift.ExpectedCash = expectedCash;
         shift.CountedCash = request.CountedCash;
