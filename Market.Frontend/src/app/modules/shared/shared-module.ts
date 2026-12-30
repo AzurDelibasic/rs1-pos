@@ -14,6 +14,7 @@ import { CurrencySelectorComponent } from './components/currency-selector/curren
 import { MoneyPipe } from './pipes/money.pipe';
 import { ApiUrlPipe } from './pipes/api-url.pipe';
 import { CloseShiftDialogComponent } from './components/close-shift-dialog/close-shift-dialog.component';
+import { NotificationBellComponent } from './components/notification-bell/notification-bell.component';
 
 
 
@@ -27,7 +28,8 @@ import { CloseShiftDialogComponent } from './components/close-shift-dialog/close
     CurrencySelectorComponent,
     MoneyPipe,
     ApiUrlPipe,
-    CloseShiftDialogComponent
+    CloseShiftDialogComponent,
+    NotificationBellComponent
   ],
   imports: [
     CommonModule,
@@ -53,6 +55,7 @@ import { CloseShiftDialogComponent } from './components/close-shift-dialog/close
     MoneyPipe,
     ApiUrlPipe,
     CloseShiftDialogComponent,
+    NotificationBellComponent,
     materialModules
   ]
 })

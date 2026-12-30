@@ -102,7 +102,10 @@
       "TABLES": "Stolovi",
       "CASH_REGISTERS": "Kase",
       "SHIFTS": "Smjene",
-      "POS": "Kasa (POS)"
+      "POS": "Kasa (POS)",
+      "INVENTORY": "ZALIHE",
+      "STOCK_ITEMS": "Stavke zaliha",
+      "RECIPE_ITEMS": "Normativi"
     }
   },
   "ADMIN_SETTINGS": {
@@ -444,6 +447,154 @@
       "ERROR_DELETE": "Greška pri brisanju države.",
       "ERROR_LOAD": "Greška pri učitavanju države.",
       "ERROR_LOAD_LIST": "Greška pri učitavanju država."
+    }
+  },
+  "STOCK_ITEMS": {
+    "TITLE": "Stavke zaliha",
+    "SEARCH_PLACEHOLDER": "Pretraži stavke",
+    "SEARCH_INPUT_PLACEHOLDER": "Unesite naziv stavke...",
+    "UNIT_FILTER": "Jedinica mjere",
+    "ALL_UNITS": "Sve jedinice",
+    "ONLY_ACTIVE": "Samo aktivne",
+    "ONLY_LOW_STOCK": "Ispod minimuma",
+    "NEW_STOCK_ITEM": "Nova stavka",
+    "LOADING": "Učitavanje zaliha...",
+    "NO_DATA": "Nema stavki zaliha za prikaz",
+    "NO_DATA_FILTER": "Nema rezultata za izabrane filtere",
+    "UNITS": {
+      "PIECE": "kom",
+      "KILOGRAM": "kg",
+      "LITER": "l"
+    },
+    "TABLE": {
+      "NAME": "Naziv",
+      "UNIT": "Jedinica",
+      "QUANTITY": "Stanje",
+      "MIN_QUANTITY": "Minimum",
+      "RECIPE_COUNT": "U normativima",
+      "STATUS": "Status",
+      "ACTIVE": "Aktivna",
+      "INACTIVE": "Neaktivna",
+      "ACTIONS": "Akcije",
+      "LOW": "Ispod minimuma",
+      "NEGATIVE": "U minusu",
+      "NEGATIVE_ALLOWED_TOOLTIP": "Dozvoljeno stanje u minusu"
+    },
+    "ACTIONS": {
+      "MOVEMENTS_TOOLTIP": "Kartica stavke (promet)",
+      "EDIT_TOOLTIP": "Uredi stavku",
+      "DELETE_TOOLTIP": "Obriši stavku"
+    },
+    "FORM": {
+      "NAME": "Naziv stavke",
+      "NAME_PLACEHOLDER": "npr. Kafa u zrnu, Mlijeko",
+      "UNIT": "Jedinica mjere",
+      "QUANTITY": "Početno stanje",
+      "QUANTITY_HINT": "Kasnije se stanje mijenja prodajom, prijemom robe i inventurom.",
+      "CURRENT_QUANTITY": "Trenutno stanje",
+      "MIN_QUANTITY": "Minimalna količina",
+      "MIN_QUANTITY_HINT": "Kad stanje padne ispod minimuma, menadžer dobija notifikaciju.",
+      "ALLOW_NEGATIVE": "Dozvoljen minus",
+      "ALLOW_NEGATIVE_HINT": "Ako nije dozvoljen, naplata se blokira kad nema dovoljno zalihe.",
+      "IS_ACTIVE": "Aktivna",
+      "LOADING": "Učitavanje...",
+      "CANCEL": "Otkaži",
+      "SAVE": "Sačuvaj",
+      "UPDATE": "Ažuriraj",
+      "CREATE_TITLE": "Nova stavka zaliha",
+      "EDIT_TITLE": "Uredi stavku zaliha"
+    },
+    "DIALOGS": {
+      "DELETE_MESSAGE": "Da li ste sigurni da želite obrisati stavku zaliha \"{{name}}\"?",
+      "SUCCESS_CREATE": "Stavka zaliha uspješno kreirana.",
+      "SUCCESS_UPDATE": "Stavka zaliha uspješno ažurirana.",
+      "SUCCESS_DELETE": "Stavka zaliha uspješno obrisana.",
+      "ERROR_DELETE": "Greška pri brisanju stavke zaliha.",
+      "ERROR_LOAD": "Greška pri učitavanju stavke zaliha.",
+      "ERROR_LOAD_LIST": "Greška pri učitavanju zaliha."
+    }
+  },
+  "STOCK_MOVEMENTS": {
+    "TITLE": "Kartica stavke: {{name}}",
+    "TYPE_FILTER": "Vrsta prometa",
+    "ALL_TYPES": "Sve vrste",
+    "NO_DATA": "Nema prometa za izabrane filtere",
+    "ERROR_LOAD": "Greška pri učitavanju prometa.",
+    "CLOSE": "Zatvori",
+    "TYPES": {
+      "INITIAL": "Početno stanje",
+      "SALE": "Prodaja",
+      "WASTE": "Otpis (storno)",
+      "REFUND_RETURN": "Povrat na zalihu",
+      "RECEIPT": "Prijem robe",
+      "INVENTORY": "Inventura"
+    },
+    "TABLE": {
+      "DATE": "Datum",
+      "TYPE": "Vrsta",
+      "QUANTITY": "Promjena",
+      "QUANTITY_AFTER": "Stanje poslije",
+      "DOCUMENT": "Dokument",
+      "USER": "Korisnik"
+    }
+  },
+  "RECIPE_ITEMS": {
+    "TITLE": "Normativi artikala",
+    "SEARCH_PLACEHOLDER": "Pretraži normative",
+    "SEARCH_INPUT_PLACEHOLDER": "Artikal ili stavka zaliha...",
+    "CATEGORY_FILTER": "Kategorija",
+    "ALL_CATEGORIES": "Sve kategorije",
+    "PRODUCT_FILTER": "Artikal",
+    "ALL_PRODUCTS": "Svi artikli",
+    "STOCK_ITEM_FILTER": "Stavka zaliha",
+    "ALL_STOCK_ITEMS": "Sve stavke",
+    "NEW_RECIPE_ITEM": "Nova stavka normativa",
+    "LOADING": "Učitavanje normativa...",
+    "NO_DATA": "Nema normativa za prikaz",
+    "NO_DATA_FILTER": "Nema rezultata za izabrane filtere",
+    "TABLE": {
+      "PRODUCT": "Artikal",
+      "STOCK_ITEM": "Stavka zaliha",
+      "QUANTITY": "Količina po artiklu",
+      "ACTIONS": "Akcije"
+    },
+    "ACTIONS": {
+      "EDIT_TOOLTIP": "Uredi stavku normativa",
+      "DELETE_TOOLTIP": "Obriši stavku normativa"
+    },
+    "FORM": {
+      "PRODUCT": "Artikal",
+      "STOCK_ITEM": "Stavka zaliha",
+      "QUANTITY": "Količina za jedan artikal",
+      "QUANTITY_HINT": "Koliko se skida sa zalihe kad se naplati jedan artikal.",
+      "LOADING": "Učitavanje...",
+      "CANCEL": "Otkaži",
+      "SAVE": "Sačuvaj",
+      "UPDATE": "Ažuriraj",
+      "CREATE_TITLE": "Nova stavka normativa",
+      "EDIT_TITLE": "Uredi stavku normativa"
+    },
+    "DIALOGS": {
+      "DELETE_MESSAGE": "Da li ste sigurni da želite obrisati stavku normativa \"{{name}}\"?",
+      "SUCCESS_CREATE": "Stavka normativa uspješno dodana.",
+      "SUCCESS_UPDATE": "Stavka normativa uspješno ažurirana.",
+      "SUCCESS_DELETE": "Stavka normativa uspješno obrisana.",
+      "ERROR_DELETE": "Greška pri brisanju stavke normativa.",
+      "ERROR_LOAD": "Greška pri učitavanju stavke normativa.",
+      "ERROR_LOAD_LIST": "Greška pri učitavanju normativa.",
+      "ERROR_LOAD_PRODUCTS": "Greška pri učitavanju artikala.",
+      "ERROR_LOAD_STOCK_ITEMS": "Greška pri učitavanju stavki zaliha."
+    }
+  },
+  "NOTIFICATIONS": {
+    "TITLE": "Notifikacije",
+    "ONLY_UNREAD": "Samo nepročitane",
+    "SHOW_ALL": "Prikaži sve",
+    "MARK_ALL_READ": "Označi sve kao pročitano",
+    "EMPTY": "Nema notifikacija",
+    "TYPES": {
+      "LOW_STOCK": "{{name}} je ispod minimuma: {{quantity}} {{unit}} (min. {{min}})",
+      "NEGATIVE_STOCK": "{{name}} je u minusu: {{quantity}} {{unit}}"
     }
   },
   "POS": {

@@ -1,0 +1,84 @@
+<h2 mat-dialog-title>
+  {{ (isEditMode ? 'RECIPE_ITEMS.FORM.EDIT_TITLE' : 'RECIPE_ITEMS.FORM.CREATE_TITLE') | translate }}
+</h2>
+
+<mat-dialog-content>
+  @if (form) {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" id="recipe-item-form">
+      @if (errorMessage) {
+        <div class="error-banner">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'RECIPE_ITEMS.FORM.PRODUCT' | translate }}</mat-label>
+        <mat-select formControlName="productId">
+          <mat-option *ngFor="let product of products" [value]="product.id">
+            {{ product.name }}
+          </mat-option>
+        </mat-select>
+        <mat-icon matSuffix>local_cafe</mat-icon>
+        <mat-error><app-fit-field-error [control]="form.controls.productId" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'RECIPE_ITEMS.FORM.STOCK_ITEM' | translate }}</mat-label>
+        <mat-select formControlName="stockItemId">
+          <mat-option *ngFor="let stockItem of stockItems" [value]="stockItem.id">
+            {{ stockItem.name }} ({{ unitKeys[stockItem.unit] | translate }})
+          </mat-option>
+        </mat-select>
+        <mat-icon matSuffix>inventory</mat-icon>
+        <mat-error><app-fit-field-error [control]="form.controls.stockItemId" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'RECIPE_ITEMS.FORM.QUANTITY' | translate }}</mat-label>
+        <input
+          matInput
+          type="number"
+          [min]="formService.quantityMin"
+          [max]="formService.quantityMax"
+          step="0.001"
+          formControlName="quantity"
+        />
+        @if (selectedUnitKey) {
+          <span matTextSuffix>{{ selectedUnitKey | translate }}</span>
+        }
+        <mat-error><app-fit-field-error [control]="form.controls.quantity" /></mat-error>
+        <mat-hint>{{ 'RECIPE_ITEMS.FORM.QUANTITY_HINT' | translate }}</mat-hint>
+      </mat-form-field>
+    </form>
+  }
+
+  @if (isLoading && !form) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>{{ 'RECIPE_ITEMS.FORM.LOADING' | translate }}</p>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isLoading">
+    <mat-icon>close</mat-icon>
+    {{ 'RECIPE_ITEMS.FORM.CANCEL' | translate }}
+  </button>
+
+  <button
+    mat-raised-button
+    color="primary"
+    type="submit"
+    form="recipe-item-form"
+    [disabled]="!form || form.invalid || isLoading"
+  >
+    @if (isLoading) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      <mat-icon>{{ isEditMode ? 'edit' : 'save' }}</mat-icon>
+    }
+    {{ (isEditMode ? 'RECIPE_ITEMS.FORM.UPDATE' : 'RECIPE_ITEMS.FORM.SAVE') | translate }}
+  </button>
+</mat-dialog-actions>

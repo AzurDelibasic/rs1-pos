@@ -145,13 +145,18 @@ $sidebar-width: 280px;
       .language-selector {
         position: relative;
         z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
 
         .lang-button {
           background: rgba(255, 255, 255, 0.15);
           border-radius: 12px;
           backdrop-filter: blur(10px);
           color: $background-card;
-          width: 100%;
+          flex: 1;
+          min-width: 0;
+          width: auto;
           height: 44px;
           display: flex;
           align-items: center;

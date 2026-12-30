@@ -1,0 +1,103 @@
+<h2 mat-dialog-title>
+  {{ (isEditMode ? 'STOCK_ITEMS.FORM.EDIT_TITLE' : 'STOCK_ITEMS.FORM.CREATE_TITLE') | translate }}
+</h2>
+
+<mat-dialog-content>
+  @if (form) {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" id="stock-item-form">
+      @if (errorMessage) {
+        <div class="error-banner">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'STOCK_ITEMS.FORM.NAME' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="name"
+          [placeholder]="'STOCK_ITEMS.FORM.NAME_PLACEHOLDER' | translate"
+          [maxlength]="formService.nameMaxLength"
+          autocomplete="off"
+        />
+        <mat-icon matSuffix>label</mat-icon>
+        <mat-error><app-fit-field-error [control]="form.controls.name" /></mat-error>
+        <mat-hint align="end">{{ form.controls.name.value.length }}/{{ formService.nameMaxLength }}</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'STOCK_ITEMS.FORM.UNIT' | translate }}</mat-label>
+        <mat-select formControlName="unit">
+          <mat-option *ngFor="let unit of units" [value]="unit">
+            {{ unitKeys[unit] | translate }}
+          </mat-option>
+        </mat-select>
+        <mat-icon matSuffix>straighten</mat-icon>
+        <mat-error><app-fit-field-error [control]="form.controls.unit" /></mat-error>
+      </mat-form-field>
+
+      @if (!isEditMode) {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'STOCK_ITEMS.FORM.QUANTITY' | translate }}</mat-label>
+          <input matInput type="number" min="0" step="0.001" formControlName="quantity" />
+          <span matTextSuffix>{{ unitKeys[form.controls.unit.value] | translate }}</span>
+          <mat-error><app-fit-field-error [control]="form.controls.quantity" /></mat-error>
+          <mat-hint>{{ 'STOCK_ITEMS.FORM.QUANTITY_HINT' | translate }}</mat-hint>
+        </mat-form-field>
+      } @else {
+        <div class="current-quantity">
+          <mat-icon>inventory_2</mat-icon>
+          <span>{{ 'STOCK_ITEMS.FORM.CURRENT_QUANTITY' | translate }}:</span>
+          <strong>{{ currentQuantity | number: '1.0-3' }} {{ unitKeys[form.controls.unit.value] | translate }}</strong>
+        </div>
+      }
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'STOCK_ITEMS.FORM.MIN_QUANTITY' | translate }}</mat-label>
+        <input matInput type="number" min="0" step="0.001" formControlName="minQuantity" />
+        <span matTextSuffix>{{ unitKeys[form.controls.unit.value] | translate }}</span>
+        <mat-error><app-fit-field-error [control]="form.controls.minQuantity" /></mat-error>
+        <mat-hint>{{ 'STOCK_ITEMS.FORM.MIN_QUANTITY_HINT' | translate }}</mat-hint>
+      </mat-form-field>
+
+      <mat-checkbox formControlName="allowNegative" class="enabled-checkbox">
+        {{ 'STOCK_ITEMS.FORM.ALLOW_NEGATIVE' | translate }}
+      </mat-checkbox>
+      <span class="checkbox-hint">{{ 'STOCK_ITEMS.FORM.ALLOW_NEGATIVE_HINT' | translate }}</span>
+
+      <mat-checkbox formControlName="isActive" class="enabled-checkbox">
+        {{ 'STOCK_ITEMS.FORM.IS_ACTIVE' | translate }}
+      </mat-checkbox>
+    </form>
+  }
+
+  @if (isLoading && !form) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>{{ 'STOCK_ITEMS.FORM.LOADING' | translate }}</p>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isLoading">
+    <mat-icon>close</mat-icon>
+    {{ 'STOCK_ITEMS.FORM.CANCEL' | translate }}
+  </button>
+
+  <button
+    mat-raised-button
+    color="primary"
+    type="submit"
+    form="stock-item-form"
+    [disabled]="!form || form.invalid || isLoading"
+  >
+    @if (isLoading) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      <mat-icon>{{ isEditMode ? 'edit' : 'save' }}</mat-icon>
+    }
+    {{ (isEditMode ? 'STOCK_ITEMS.FORM.UPDATE' : 'STOCK_ITEMS.FORM.SAVE') | translate }}
+  </button>
+</mat-dialog-actions>

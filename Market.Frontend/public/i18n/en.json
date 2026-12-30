@@ -102,7 +102,10 @@
       "TABLES": "Tables",
       "CASH_REGISTERS": "Cash registers",
       "SHIFTS": "Shifts",
-      "POS": "POS"
+      "POS": "POS",
+      "INVENTORY": "INVENTORY",
+      "STOCK_ITEMS": "Stock items",
+      "RECIPE_ITEMS": "Recipes"
     }
   },
   "ADMIN_SETTINGS": {
@@ -444,6 +447,154 @@
       "ERROR_DELETE": "Error deleting country.",
       "ERROR_LOAD": "Error loading the country.",
       "ERROR_LOAD_LIST": "Error loading countries."
+    }
+  },
+  "STOCK_ITEMS": {
+    "TITLE": "Stock items",
+    "SEARCH_PLACEHOLDER": "Search stock items",
+    "SEARCH_INPUT_PLACEHOLDER": "Enter item name...",
+    "UNIT_FILTER": "Unit",
+    "ALL_UNITS": "All units",
+    "ONLY_ACTIVE": "Active only",
+    "ONLY_LOW_STOCK": "Below minimum",
+    "NEW_STOCK_ITEM": "New item",
+    "LOADING": "Loading stock...",
+    "NO_DATA": "No stock items to display",
+    "NO_DATA_FILTER": "No results for the selected filters",
+    "UNITS": {
+      "PIECE": "pcs",
+      "KILOGRAM": "kg",
+      "LITER": "l"
+    },
+    "TABLE": {
+      "NAME": "Name",
+      "UNIT": "Unit",
+      "QUANTITY": "On hand",
+      "MIN_QUANTITY": "Minimum",
+      "RECIPE_COUNT": "In recipes",
+      "STATUS": "Status",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "ACTIONS": "Actions",
+      "LOW": "Below minimum",
+      "NEGATIVE": "Negative",
+      "NEGATIVE_ALLOWED_TOOLTIP": "Negative stock allowed"
+    },
+    "ACTIONS": {
+      "MOVEMENTS_TOOLTIP": "Stock card (movements)",
+      "EDIT_TOOLTIP": "Edit item",
+      "DELETE_TOOLTIP": "Delete item"
+    },
+    "FORM": {
+      "NAME": "Item name",
+      "NAME_PLACEHOLDER": "e.g. Coffee beans, Milk",
+      "UNIT": "Unit",
+      "QUANTITY": "Opening quantity",
+      "QUANTITY_HINT": "Later the quantity changes through sales, goods receipts and stocktaking.",
+      "CURRENT_QUANTITY": "Current quantity",
+      "MIN_QUANTITY": "Minimum quantity",
+      "MIN_QUANTITY_HINT": "When stock drops below the minimum, managers get a notification.",
+      "ALLOW_NEGATIVE": "Allow negative stock",
+      "ALLOW_NEGATIVE_HINT": "If not allowed, payment is blocked when there is not enough stock.",
+      "IS_ACTIVE": "Active",
+      "LOADING": "Loading...",
+      "CANCEL": "Cancel",
+      "SAVE": "Save",
+      "UPDATE": "Update",
+      "CREATE_TITLE": "New stock item",
+      "EDIT_TITLE": "Edit stock item"
+    },
+    "DIALOGS": {
+      "DELETE_MESSAGE": "Are you sure you want to delete the stock item \"{{name}}\"?",
+      "SUCCESS_CREATE": "Stock item created successfully.",
+      "SUCCESS_UPDATE": "Stock item updated successfully.",
+      "SUCCESS_DELETE": "Stock item deleted successfully.",
+      "ERROR_DELETE": "Error deleting stock item.",
+      "ERROR_LOAD": "Error loading stock item.",
+      "ERROR_LOAD_LIST": "Error loading stock."
+    }
+  },
+  "STOCK_MOVEMENTS": {
+    "TITLE": "Stock card: {{name}}",
+    "TYPE_FILTER": "Movement type",
+    "ALL_TYPES": "All types",
+    "NO_DATA": "No movements for the selected filters",
+    "ERROR_LOAD": "Error loading movements.",
+    "CLOSE": "Close",
+    "TYPES": {
+      "INITIAL": "Opening balance",
+      "SALE": "Sale",
+      "WASTE": "Write-off (void)",
+      "REFUND_RETURN": "Returned to stock",
+      "RECEIPT": "Goods receipt",
+      "INVENTORY": "Stocktaking"
+    },
+    "TABLE": {
+      "DATE": "Date",
+      "TYPE": "Type",
+      "QUANTITY": "Change",
+      "QUANTITY_AFTER": "Balance after",
+      "DOCUMENT": "Document",
+      "USER": "User"
+    }
+  },
+  "RECIPE_ITEMS": {
+    "TITLE": "Product recipes",
+    "SEARCH_PLACEHOLDER": "Search recipes",
+    "SEARCH_INPUT_PLACEHOLDER": "Product or stock item...",
+    "CATEGORY_FILTER": "Category",
+    "ALL_CATEGORIES": "All categories",
+    "PRODUCT_FILTER": "Product",
+    "ALL_PRODUCTS": "All products",
+    "STOCK_ITEM_FILTER": "Stock item",
+    "ALL_STOCK_ITEMS": "All items",
+    "NEW_RECIPE_ITEM": "New recipe line",
+    "LOADING": "Loading recipes...",
+    "NO_DATA": "No recipes to display",
+    "NO_DATA_FILTER": "No results for the selected filters",
+    "TABLE": {
+      "PRODUCT": "Product",
+      "STOCK_ITEM": "Stock item",
+      "QUANTITY": "Quantity per product",
+      "ACTIONS": "Actions"
+    },
+    "ACTIONS": {
+      "EDIT_TOOLTIP": "Edit recipe line",
+      "DELETE_TOOLTIP": "Delete recipe line"
+    },
+    "FORM": {
+      "PRODUCT": "Product",
+      "STOCK_ITEM": "Stock item",
+      "QUANTITY": "Quantity for one product",
+      "QUANTITY_HINT": "How much is taken from stock when one product is paid.",
+      "LOADING": "Loading...",
+      "CANCEL": "Cancel",
+      "SAVE": "Save",
+      "UPDATE": "Update",
+      "CREATE_TITLE": "New recipe line",
+      "EDIT_TITLE": "Edit recipe line"
+    },
+    "DIALOGS": {
+      "DELETE_MESSAGE": "Are you sure you want to delete the recipe line \"{{name}}\"?",
+      "SUCCESS_CREATE": "Recipe line added successfully.",
+      "SUCCESS_UPDATE": "Recipe line updated successfully.",
+      "SUCCESS_DELETE": "Recipe line deleted successfully.",
+      "ERROR_DELETE": "Error deleting recipe line.",
+      "ERROR_LOAD": "Error loading recipe line.",
+      "ERROR_LOAD_LIST": "Error loading recipes.",
+      "ERROR_LOAD_PRODUCTS": "Error loading products.",
+      "ERROR_LOAD_STOCK_ITEMS": "Error loading stock items."
+    }
+  },
+  "NOTIFICATIONS": {
+    "TITLE": "Notifications",
+    "ONLY_UNREAD": "Unread only",
+    "SHOW_ALL": "Show all",
+    "MARK_ALL_READ": "Mark all as read",
+    "EMPTY": "No notifications",
+    "TYPES": {
+      "LOW_STOCK": "{{name}} is below minimum: {{quantity}} {{unit}} (min. {{min}})",
+      "NEGATIVE_STOCK": "{{name}} is negative: {{quantity}} {{unit}}"
     }
   },
   "POS": {

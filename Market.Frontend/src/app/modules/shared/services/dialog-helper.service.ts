@@ -336,6 +336,66 @@ export class DialogHelperService {
     }
   };
 
+  stockItem = {
+    confirmDelete: (stockItemName: string) => {
+      return this.confirmDelete(
+        stockItemName,
+        'STOCK_ITEMS.DIALOGS.DELETE_MESSAGE'
+      );
+    },
+
+    showCreateSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'STOCK_ITEMS.DIALOGS.SUCCESS_CREATE'
+      );
+    },
+
+    showUpdateSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'STOCK_ITEMS.DIALOGS.SUCCESS_UPDATE'
+      );
+    },
+
+    showDeleteSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'STOCK_ITEMS.DIALOGS.SUCCESS_DELETE'
+      );
+    }
+  };
+
+  recipeItem = {
+    confirmDelete: (recipeItemName: string) => {
+      return this.confirmDelete(
+        recipeItemName,
+        'RECIPE_ITEMS.DIALOGS.DELETE_MESSAGE'
+      );
+    },
+
+    showCreateSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'RECIPE_ITEMS.DIALOGS.SUCCESS_CREATE'
+      );
+    },
+
+    showUpdateSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'RECIPE_ITEMS.DIALOGS.SUCCESS_UPDATE'
+      );
+    },
+
+    showDeleteSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'RECIPE_ITEMS.DIALOGS.SUCCESS_DELETE'
+      );
+    }
+  };
+
   table = {
     confirmDelete: (tableLabel: string) => {
       return this.confirmDelete(

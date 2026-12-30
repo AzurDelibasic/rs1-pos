@@ -1,0 +1,169 @@
+<div class="container">
+  <div class="header-card">
+    <div class="header-card-content">
+      <div class="title-section">
+        <div class="title-icon">
+          <mat-icon>menu_book</mat-icon>
+        </div>
+        <h1>{{ 'RECIPE_ITEMS.TITLE' | translate }}</h1>
+      </div>
+
+      <div class="actions-container">
+        <mat-form-field class="search-field" appearance="fill">
+          <mat-label>{{ 'RECIPE_ITEMS.CATEGORY_FILTER' | translate }}</mat-label>
+          <mat-select [(ngModel)]="request.categoryId" (selectionChange)="onCategoryFilterChange($event.value)">
+            <mat-option [value]="null">{{ 'RECIPE_ITEMS.ALL_CATEGORIES' | translate }}</mat-option>
+            <mat-option *ngFor="let category of categories" [value]="category.id">
+              {{ category.name }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>category</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field class="search-field" appearance="fill">
+          <mat-label>{{ 'RECIPE_ITEMS.PRODUCT_FILTER' | translate }}</mat-label>
+          <mat-select [(ngModel)]="request.productId" (selectionChange)="onProductFilterChange($event.value)">
+            <mat-option [value]="null">{{ 'RECIPE_ITEMS.ALL_PRODUCTS' | translate }}</mat-option>
+            <mat-option *ngFor="let product of products" [value]="product.id">
+              {{ product.name }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>local_cafe</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field class="search-field" appearance="fill">
+          <mat-label>{{ 'RECIPE_ITEMS.STOCK_ITEM_FILTER' | translate }}</mat-label>
+          <mat-select [(ngModel)]="request.stockItemId" (selectionChange)="onStockItemFilterChange($event.value)">
+            <mat-option [value]="null">{{ 'RECIPE_ITEMS.ALL_STOCK_ITEMS' | translate }}</mat-option>
+            <mat-option *ngFor="let stockItem of stockItems" [value]="stockItem.id">
+              {{ stockItem.name }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>inventory</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field class="search-field" appearance="fill">
+          <mat-label>{{ 'RECIPE_ITEMS.SEARCH_PLACEHOLDER' | translate }}</mat-label>
+          <input
+            matInput
+            [(ngModel)]="request.search"
+            (keyup.enter)="onSearchChange(request.search || '')"
+            [placeholder]="'RECIPE_ITEMS.SEARCH_INPUT_PLACEHOLDER' | translate"
+          />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" (click)="onCreate()" class="add-button">
+          <mat-icon>add</mat-icon>
+          <span>{{ 'RECIPE_ITEMS.NEW_RECIPE_ITEM' | translate }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="48" color="primary"></mat-spinner>
+    <p>{{ 'RECIPE_ITEMS.LOADING' | translate }}</p>
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-container">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <div class="table-card" *ngIf="!isLoading && !errorMessage">
+    <table mat-table [dataSource]="items">
+      <ng-container matColumnDef="productName">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">local_cafe</mat-icon>
+            {{ 'RECIPE_ITEMS.TABLE.PRODUCT' | translate }}
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let recipeItem">
+          <span class="category-name">{{ recipeItem.productName }}</span>
+          <span class="product-category">{{ recipeItem.categoryName }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="stockItemName">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">inventory</mat-icon>
+            {{ 'RECIPE_ITEMS.TABLE.STOCK_ITEM' | translate }}
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let recipeItem">
+          {{ recipeItem.stockItemName }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="quantity">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">scale</mat-icon>
+            {{ 'RECIPE_ITEMS.TABLE.QUANTITY' | translate }}
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let recipeItem">
+          {{ recipeItem.quantity | number: '1.0-3' }} {{ unitKeys[recipeItem.unit] | translate }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">settings</mat-icon>
+            {{ 'RECIPE_ITEMS.TABLE.ACTIONS' | translate }}
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let recipeItem">
+          <div class="action-buttons">
+            <button
+              mat-icon-button
+              color="primary"
+              (click)="onEdit(recipeItem)"
+              [matTooltip]="'RECIPE_ITEMS.ACTIONS.EDIT_TOOLTIP' | translate"
+              class="action-btn edit-btn"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              color="warn"
+              (click)="onDelete(recipeItem)"
+              [matTooltip]="'RECIPE_ITEMS.ACTIONS.DELETE_TOOLTIP' | translate"
+              class="action-btn delete-btn"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+      <tr mat-row *matRowDef="let row; columns: displayedColumns" class="data-row"></tr>
+
+      <tr class="mat-row no-data-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+          <div class="no-data-content">
+            <mat-icon>inbox</mat-icon>
+            <p>
+              <ng-container *ngIf="request.search || request.productId || request.stockItemId || request.categoryId; else noDataDefault">
+                {{ 'RECIPE_ITEMS.NO_DATA_FILTER' | translate }}
+              </ng-container>
+              <ng-template #noDataDefault>
+                {{ 'RECIPE_ITEMS.NO_DATA' | translate }}
+              </ng-template>
+            </p>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="paginator-wrapper">
+      <app-fit-paginator-bar [vm]="this"></app-fit-paginator-bar>
+    </div>
+  </div>
+</div>
