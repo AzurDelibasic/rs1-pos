@@ -7,6 +7,7 @@ import { PosLayoutComponent } from './pos-layout/pos-layout.component';
 import { FloorPlanComponent } from './floor-plan/floor-plan.component';
 import { OpenShiftDialogComponent } from './open-shift-dialog/open-shift-dialog.component';
 import { TableOrderComponent } from './table-order/table-order.component';
+import { PaymentDialogComponent } from './payment-dialog/payment-dialog.component';
 
 @NgModule({
   declarations: [
@@ -14,6 +15,7 @@ import { TableOrderComponent } from './table-order/table-order.component';
     FloorPlanComponent,
     OpenShiftDialogComponent,
     TableOrderComponent,
+    PaymentDialogComponent,
   ],
   imports: [
     PosRoutingModule,

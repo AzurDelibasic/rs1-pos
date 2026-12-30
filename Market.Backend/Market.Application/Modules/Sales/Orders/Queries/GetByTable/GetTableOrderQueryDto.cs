@@ -12,7 +12,24 @@ public sealed class GetTableOrderQueryDto
     public required string WaiterFullName { get; init; }
     public required DateTime OpenedAtUtc { get; init; }
     public required decimal TotalAmount { get; init; }
+    public required decimal PaidAmount { get; init; }
+    public required decimal RemainingAmount { get; init; }
     public required List<GetTableOrderQueryDtoItem> Items { get; init; }
+    public required List<GetTableOrderQueryDtoPayment> Payments { get; init; }
+}
+
+public sealed class GetTableOrderQueryDtoPayment
+{
+    public required int Id { get; init; }
+    public required string CurrencyCode { get; init; }
+    public required string CurrencySymbol { get; init; }
+    public required decimal Amount { get; init; }
+    public required decimal ExchangeRate { get; init; }
+    public required decimal AmountInBase { get; init; }
+    public required decimal ReceivedAmount { get; init; }
+    public required decimal ChangeAmount { get; init; }
+    public required PaymentMethodType Method { get; init; }
+    public required DateTime PaidAtUtc { get; init; }
 }
 
 public sealed class GetTableOrderQueryDtoItem

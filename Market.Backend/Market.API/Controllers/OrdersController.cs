@@ -1,4 +1,5 @@
 using Market.Application.Modules.Sales.Orders.Commands.AddItem;
+using Market.Application.Modules.Sales.Orders.Commands.Pay;
 using Market.Application.Modules.Sales.Orders.Commands.RemoveItem;
 using Market.Application.Modules.Sales.Orders.Commands.Send;
 using Market.Application.Modules.Sales.Orders.Commands.UpdateItem;
@@ -38,6 +39,13 @@ public class OrdersController(ISender sender) : ControllerBase
     public async Task RemoveItem(int orderId, int itemId, CancellationToken ct)
     {
         await sender.Send(new RemoveOrderItemCommand { OrderId = orderId, ItemId = itemId }, ct);
+    }
+
+    [HttpPost("{orderId:int}/payments")]
+    public async Task<AddOrderPaymentCommandDto> AddPayment(int orderId, AddOrderPaymentCommand command, CancellationToken ct)
+    {
+        command.OrderId = orderId;
+        return await sender.Send(command, ct);
     }
 
     [HttpPost("{orderId:int}/send")]

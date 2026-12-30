@@ -1,0 +1,143 @@
+<h2 mat-dialog-title>
+  {{ 'POS.PAYMENT.TITLE' | translate }} {{ data.referenceNumber }}
+</h2>
+
+<mat-dialog-content>
+  @if (isLoading && !form) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  }
+
+  @if (form) {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" id="payment-form" class="payment-form">
+      @if (errorMessage) {
+        <div class="error-banner">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <div class="summary">
+        <div class="summary-box">
+          <span>{{ 'POS.PAYMENT.TOTAL' | translate }}</span>
+          <strong>{{ data.totalAmount | number: '1.2-2' }}</strong>
+          <small>{{ baseCurrency?.symbol }}</small>
+        </div>
+        <div class="summary-box">
+          <span>{{ 'POS.PAYMENT.PAID' | translate }}</span>
+          <strong>{{ data.paidAmount | number: '1.2-2' }}</strong>
+          <small>{{ baseCurrency?.symbol }}</small>
+        </div>
+        <div class="summary-box due">
+          <span>{{ 'POS.PAYMENT.DUE' | translate }}</span>
+          <strong>{{ data.remainingAmount | number: '1.2-2' }}</strong>
+          <small>
+            @for (currency of currencies; track currency.code) {
+              @if (!currency.isBase) {
+                ≈ {{ remainingIn(currency) | number: '1.2-2' }} {{ currency.symbol }}
+              }
+            }
+          </small>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <mat-button-toggle-group formControlName="currencyCode" (change)="onCurrencyChange($event.value)">
+          @for (currency of currencies; track currency.code) {
+            <mat-button-toggle [value]="currency.code">{{ currency.code }} ({{ currency.symbol }})</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+
+        <mat-button-toggle-group formControlName="method" (change)="onMethodChange($event.value)">
+          <mat-button-toggle [value]="PaymentMethodType.Cash">
+            <mat-icon>payments</mat-icon> {{ 'POS.PAYMENT.CASH' | translate }}
+          </mat-button-toggle>
+          <mat-button-toggle [value]="PaymentMethodType.Card">
+            <mat-icon>credit_card</mat-icon> {{ 'POS.PAYMENT.CARD' | translate }}
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      @if (selectedCurrency && !selectedCurrency.isBase) {
+        <div class="rate-info">
+          {{ 'POS.PAYMENT.RATE' | translate: { code: selectedCurrency.code, rate: (rate | number: '1.2-6'), base: baseCurrency?.symbol } }}
+        </div>
+      }
+
+      <div class="amount-row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'POS.PAYMENT.AMOUNT' | translate }}</mat-label>
+          <input matInput type="number" min="0.01" step="0.01" formControlName="amount" />
+          <span matTextSuffix>&nbsp;{{ selectedCurrency?.symbol }}</span>
+          <mat-error><app-fit-field-error [control]="form.controls.amount" /></mat-error>
+          @if (isAmountTooHigh) {
+            <mat-hint class="hint-error">{{ 'POS.PAYMENT.AMOUNT_TOO_HIGH' | translate }}</mat-hint>
+          } @else {
+            <mat-hint>
+              <a href="javascript:void(0)" (click)="onPayRemaining()">{{ 'POS.PAYMENT.PAY_ALL' | translate }}</a>
+            </mat-hint>
+          }
+        </mat-form-field>
+
+        @if (isCash) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'POS.PAYMENT.RECEIVED' | translate }}</mat-label>
+            <input matInput type="number" min="0.01" step="0.01" formControlName="receivedAmount" />
+            <span matTextSuffix>&nbsp;{{ selectedCurrency?.symbol }}</span>
+            <mat-error><app-fit-field-error [control]="form.controls.receivedAmount" /></mat-error>
+            @if (isReceivedTooLow) {
+              <mat-hint class="hint-error">{{ 'POS.PAYMENT.RECEIVED_TOO_LOW' | translate }}</mat-hint>
+            }
+          </mat-form-field>
+        }
+      </div>
+
+      @if (isCash && quickAmounts.length > 0) {
+        <div class="quick-amounts">
+          @for (value of quickAmounts; track value) {
+            <button mat-stroked-button type="button" (click)="onQuickReceived(value)">
+              {{ value }} {{ selectedCurrency?.symbol }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (remainingAfter > 0) {
+        <div class="result-box partial">
+          <span>{{ 'POS.PAYMENT.REMAINING_AFTER' | translate }}</span>
+          <strong>{{ remainingAfter | number: '1.2-2' }} {{ baseCurrency?.symbol }}</strong>
+        </div>
+      }
+
+      @if (isCash) {
+        <div class="result-box">
+          <span>{{ 'POS.PAYMENT.CHANGE' | translate }}</span>
+          <strong>{{ changeInBase | number: '1.2-2' }} {{ baseCurrency?.symbol }}</strong>
+        </div>
+      }
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isLoading">
+    <mat-icon>close</mat-icon>
+    {{ 'POS.PAYMENT.CANCEL' | translate }}
+  </button>
+
+  <button
+    mat-raised-button
+    color="primary"
+    type="submit"
+    form="payment-form"
+    [disabled]="!form || form.invalid || isLoading || isReceivedTooLow || isAmountTooHigh"
+  >
+    @if (isLoading) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      <mat-icon>check</mat-icon>
+    }
+    {{ (remainingAfter > 0 ? 'POS.PAYMENT.CONFIRM_PARTIAL' : 'POS.PAYMENT.CONFIRM') | translate }}
+  </button>
+</mat-dialog-actions>

@@ -160,6 +160,27 @@
     }
 
     <div class="order-footer">
+      @if (order && order.payments.length > 0) {
+        <div class="payments">
+          <div class="payments-title">{{ 'POS.PAYMENT.PAYMENTS' | translate }}</div>
+          @for (payment of order.payments; track payment.id) {
+            <div class="payment-row">
+              <mat-icon>{{ payment.method === PaymentMethodType.Card ? 'credit_card' : 'payments' }}</mat-icon>
+              <span class="payment-text">
+                {{ payment.amount | number: '1.2-2' }} {{ payment.currencySymbol }}
+                @if (payment.exchangeRate !== 1) {
+                  <small>(× {{ payment.exchangeRate | number: '1.2-6' }})</small>
+                }
+              </span>
+              <span class="payment-base">{{ payment.amountInBase | number: '1.2-2' }} KM</span>
+            </div>
+          }
+          <div class="payment-row remaining">
+            <span>{{ 'POS.PAYMENT.REMAINING' | translate }}</span>
+            <strong>{{ order.remainingAmount | number: '1.2-2' }} KM</strong>
+          </div>
+        </div>
+      }
       <div class="order-total">
         <span>{{ 'POS.TABLE_ORDER.TABLE_TOTAL' | translate }}</span>
         <strong>{{ (order?.totalAmount ?? 0) | number: '1.2-2' }} KM</strong>
@@ -173,7 +194,7 @@
           [disabled]="isBusy"
         >
           <mat-icon>payments</mat-icon>
-          {{ 'POS.TABLE_ORDER.PAY' | translate }}
+          {{ ((order?.paidAmount ?? 0) > 0 ? 'POS.TABLE_ORDER.PAY_REST' : 'POS.TABLE_ORDER.PAY') | translate }}
         </button>
       } @else {
         <button

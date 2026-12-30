@@ -5,6 +5,8 @@ import { environment } from '../../../environments/environment';
 import { CreatedResponse } from '../../core/models/created-response';
 import {
   AddOrderItemCommand,
+  AddOrderPaymentCommand,
+  AddOrderPaymentCommandDto,
   GetTableOrderQueryDto,
   UpdateOrderItemCommand
 } from './orders-api.model';
@@ -30,6 +32,10 @@ export class OrdersApiService {
 
   removeItem(orderId: number, itemId: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${orderId}/items/${itemId}`);
+  }
+
+  addPayment(orderId: number, payload: AddOrderPaymentCommand): Observable<AddOrderPaymentCommandDto> {
+    return this.http.post<AddOrderPaymentCommandDto>(`${this.baseUrl}/${orderId}/payments`, payload);
   }
 
   send(orderId: number): Observable<void> {

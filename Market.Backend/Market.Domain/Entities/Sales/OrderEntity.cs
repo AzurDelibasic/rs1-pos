@@ -33,6 +33,8 @@ public class OrderEntity : BaseEntity
 
     public ICollection<OrderItemEntity> Items { get; private set; } = new List<OrderItemEntity>();
 
+    public ICollection<PaymentEntity> Payments { get; private set; } = new List<PaymentEntity>();
+
     public static class Constraints
     {
         public const int ReferenceNumberMaxLength = 20;

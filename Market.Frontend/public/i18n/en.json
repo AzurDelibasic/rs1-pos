@@ -489,10 +489,34 @@
       "KITCHEN": "Kitchen",
       "ITEMS_COUNT": "{{count}} pcs",
       "PAY": "Charge",
-      "PAY_COMING_SOON": "Payment will be available in the next step (#21).",
       "BILL": "Bill",
       "OPENED_AT": "opened at",
-      "NO_BILL": "Add a product to open the bill"
+      "NO_BILL": "Add a product to open the bill",
+      "PAY_REST": "Charge remaining"
+    },
+    "PAYMENT": {
+      "TITLE": "Payment for bill",
+      "TOTAL": "Total",
+      "PAID": "Paid",
+      "DUE": "Due",
+      "CASH": "Cash",
+      "CARD": "Card",
+      "RATE": "Rate: 1 {{code}} = {{rate}} {{base}}",
+      "AMOUNT": "Amount being paid",
+      "PAY_ALL": "Pay the whole remaining amount",
+      "AMOUNT_TOO_HIGH": "The amount is higher than the remaining debt.",
+      "RECEIVED": "Received from guest",
+      "RECEIVED_TOO_LOW": "Received is less than the amount.",
+      "REMAINING_AFTER": "Remaining after this payment",
+      "CHANGE": "Change",
+      "CANCEL": "Cancel",
+      "CONFIRM": "Charge",
+      "CONFIRM_PARTIAL": "Record payment",
+      "PAYMENTS": "Payments",
+      "REMAINING": "Remaining",
+      "SUCCESS_PAID": "The bill has been paid. Change: {{change}} KM",
+      "SUCCESS_PARTIAL": "Payment recorded. Remaining: {{remaining}} KM",
+      "ERROR_LOAD_CURRENCIES": "Error loading currencies."
     }
   },
   "PRODUCTS": {

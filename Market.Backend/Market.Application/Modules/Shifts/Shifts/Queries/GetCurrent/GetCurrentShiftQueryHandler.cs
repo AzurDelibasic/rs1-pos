@@ -1,3 +1,4 @@
+using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Shifts;
 
 namespace Market.Application.Modules.Shifts.Shifts.Queries.GetCurrent;
@@ -20,7 +21,9 @@ public sealed class GetCurrentShiftQueryHandler(IAppDbContext context, IAppCurre
                 CashRegisterName = x.CashRegister!.Name,
                 OpenedAtUtc = x.OpenedAtUtc,
                 OpeningCash = x.OpeningCash,
-                ExpectedCash = x.OpeningCash
+                ExpectedCash = x.OpeningCash + (context.Payments
+                    .Where(p => p.ShiftId == x.Id && p.Method == PaymentMethodType.Cash)
+                    .Sum(p => (decimal?)p.AmountInBase) ?? 0)
             })
             .FirstOrDefaultAsync(cancellationToken);
     }

@@ -1,3 +1,4 @@
+using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Shifts;
 
 namespace Market.Application.Modules.Shifts.Shifts.Queries.List;
@@ -44,7 +45,11 @@ public sealed class ListShiftsQueryHandler(IAppDbContext ctx, IAppCurrentUser ap
                 OpenedAtUtc = x.OpenedAtUtc,
                 ClosedAtUtc = x.ClosedAtUtc,
                 OpeningCash = x.OpeningCash,
-                ExpectedCash = x.Status == ShiftStatusType.Open ? x.OpeningCash : x.ExpectedCash,
+                ExpectedCash = x.Status == ShiftStatusType.Open
+                    ? x.OpeningCash + (ctx.Payments
+                        .Where(p => p.ShiftId == x.Id && p.Method == PaymentMethodType.Cash)
+                        .Sum(p => (decimal?)p.AmountInBase) ?? 0)
+                    : x.ExpectedCash,
                 CountedCash = x.CountedCash,
                 Difference = x.Difference,
                 Status = x.Status
