@@ -27,7 +27,11 @@ public sealed class CloseShiftCommandHandler(IAppDbContext context, IAppCurrentU
             throw new MarketBusinessRuleException("shift.close.openOrders",
                 "Smjena se ne može zatvoriti dok ima otvorenih narudžbi.");
 
-        var expectedCash = shift.OpeningCash;
+        var cashPayments = await context.Payments
+            .Where(x => x.ShiftId == shift.Id && x.Method == PaymentMethodType.Cash)
+            .SumAsync(x => (decimal?)x.AmountInBase, cancellationToken) ?? 0;
+
+        var expectedCash = shift.OpeningCash + cashPayments;
 
         shift.ExpectedCash = expectedCash;
         shift.CountedCash = request.CountedCash;

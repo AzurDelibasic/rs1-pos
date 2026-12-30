@@ -489,10 +489,34 @@
       "KITCHEN": "Kuhinja",
       "ITEMS_COUNT": "{{count}} kom.",
       "PAY": "Naplati",
-      "PAY_COMING_SOON": "Naplata će biti dostupna u sljedećem koraku (#21).",
       "BILL": "Račun",
       "OPENED_AT": "otvoren u",
-      "NO_BILL": "Dodajte artikal da otvorite račun"
+      "NO_BILL": "Dodajte artikal da otvorite račun",
+      "PAY_REST": "Naplati ostatak"
+    },
+    "PAYMENT": {
+      "TITLE": "Naplata računa",
+      "TOTAL": "Ukupno",
+      "PAID": "Plaćeno",
+      "DUE": "Za naplatu",
+      "CASH": "Gotovina",
+      "CARD": "Kartica",
+      "RATE": "Kurs: 1 {{code}} = {{rate}} {{base}}",
+      "AMOUNT": "Iznos koji se plaća",
+      "PAY_ALL": "Platiti cijeli preostali iznos",
+      "AMOUNT_TOO_HIGH": "Iznos je veći od preostalog duga.",
+      "RECEIVED": "Primljeno od gosta",
+      "RECEIVED_TOO_LOW": "Primljeno je manje od iznosa.",
+      "REMAINING_AFTER": "Nakon ove uplate ostaje",
+      "CHANGE": "Kusur",
+      "CANCEL": "Otkaži",
+      "CONFIRM": "Naplati",
+      "CONFIRM_PARTIAL": "Evidentiraj uplatu",
+      "PAYMENTS": "Uplate",
+      "REMAINING": "Preostalo",
+      "SUCCESS_PAID": "Račun je naplaćen. Kusur: {{change}} KM",
+      "SUCCESS_PARTIAL": "Uplata je evidentirana. Preostalo: {{remaining}} KM",
+      "ERROR_LOAD_CURRENCIES": "Greška pri učitavanju valuta."
     }
   },
   "PRODUCTS": {

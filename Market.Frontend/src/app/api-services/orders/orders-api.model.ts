@@ -1,5 +1,10 @@
 import { ProductStationType } from '../products/products-api.models';
 
+export enum PaymentMethodType {
+  Cash = 1,
+  Card = 2,
+}
+
 export enum OrderItemStatusType {
   New = 1,
   Sent = 2,
@@ -27,7 +32,39 @@ export interface GetTableOrderQueryDto {
   waiterFullName: string;
   openedAtUtc: string;
   totalAmount: number;
+  paidAmount: number;
+  remainingAmount: number;
   items: GetTableOrderQueryDtoItem[];
+  payments: GetTableOrderQueryDtoPayment[];
+}
+
+export interface GetTableOrderQueryDtoPayment {
+  id: number;
+  currencyCode: string;
+  currencySymbol: string;
+  amount: number;
+  exchangeRate: number;
+  amountInBase: number;
+  receivedAmount: number;
+  changeAmount: number;
+  method: PaymentMethodType;
+  paidAtUtc: string;
+}
+
+export interface AddOrderPaymentCommand {
+  currencyCode: string;
+  amount: number;
+  receivedAmount: number | null;
+  method: PaymentMethodType;
+}
+
+export interface AddOrderPaymentCommandDto {
+  paymentId: number;
+  amountInBase: number;
+  exchangeRate: number;
+  changeAmount: number;
+  remainingAmount: number;
+  isOrderPaid: boolean;
 }
 
 export interface AddOrderItemCommand {

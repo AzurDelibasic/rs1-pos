@@ -19,6 +19,24 @@ public sealed class GetTableOrderQueryHandler(IAppDbContext ctx, IAppCurrentUser
                 WaiterFullName = x.WaiterUser!.Firstname + " " + x.WaiterUser.Lastname,
                 OpenedAtUtc = x.OpenedAtUtc,
                 TotalAmount = x.TotalAmount,
+                PaidAmount = x.Payments.Sum(p => (decimal?)p.AmountInBase) ?? 0,
+                RemainingAmount = x.TotalAmount - (x.Payments.Sum(p => (decimal?)p.AmountInBase) ?? 0),
+                Payments = x.Payments
+                    .OrderBy(p => p.Id)
+                    .Select(p => new GetTableOrderQueryDtoPayment
+                    {
+                        Id = p.Id,
+                        CurrencyCode = p.Currency!.Code,
+                        CurrencySymbol = p.Currency.Symbol,
+                        Amount = p.Amount,
+                        ExchangeRate = p.ExchangeRate,
+                        AmountInBase = p.AmountInBase,
+                        ReceivedAmount = p.ReceivedAmount,
+                        ChangeAmount = p.ChangeAmount,
+                        Method = p.Method,
+                        PaidAtUtc = p.PaidAtUtc
+                    })
+                    .ToList(),
                 Items = x.Items
                     .Where(i => i.Status != OrderItemStatusType.Cancelled)
                     .OrderBy(i => i.Id)

@@ -1,6 +1,8 @@
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, LOCALE_ID, OnInit } from '@angular/core';
+import { formatNumber } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { forkJoin, Observable, of } from 'rxjs';
@@ -20,10 +22,13 @@ import { ToasterService } from '../../../core/services/toaster.service';
 import { allItemsPaging } from '../../../core/models/paging/paging-utils';
 import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
 import { OrdersApiService } from '../../../api-services/orders/orders-api.service';
+import { PaymentDialogComponent, PaymentDialogData } from '../payment-dialog/payment-dialog.component';
 import {
   GetTableOrderQueryDto,
+  AddOrderPaymentCommandDto,
   GetTableOrderQueryDtoItem,
-  OrderItemStatusType
+  OrderItemStatusType,
+  PaymentMethodType
 } from '../../../api-services/orders/orders-api.model';
 
 export interface OrderRound {
@@ -51,9 +56,12 @@ export class TableOrderComponent extends BaseComponent implements OnInit {
   private toaster = inject(ToasterService);
   private translate = inject(TranslateService);
   private destroyRef = inject(DestroyRef);
+  private dialog = inject(MatDialog);
+  private locale = inject(LOCALE_ID);
 
   readonly ProductStationType = ProductStationType;
   readonly OrderItemStatusType = OrderItemStatusType;
+  readonly PaymentMethodType = PaymentMethodType;
   readonly isWaiter =
     this.currentUser.isEmployee() && !this.currentUser.isAdmin() && !this.currentUser.isManager();
 
@@ -175,7 +183,45 @@ export class TableOrderComponent extends BaseComponent implements OnInit {
   }
 
   onPay(): void {
-    this.toaster.info(this.translate.instant('POS.TABLE_ORDER.PAY_COMING_SOON'));
+    if (!this.order) {
+      return;
+    }
+
+    const data: PaymentDialogData = {
+      orderId: this.order.id,
+      referenceNumber: this.order.referenceNumber,
+      totalAmount: this.order.totalAmount,
+      paidAmount: this.order.paidAmount,
+      remainingAmount: this.order.remainingAmount,
+    };
+
+    const dialogRef = this.dialog.open(PaymentDialogComponent, {
+      width: '620px',
+      maxWidth: '95vw',
+      panelClass: 'payment-dialog',
+      autoFocus: true,
+      disableClose: false,
+      data,
+    });
+
+    dialogRef.afterClosed().subscribe((result: AddOrderPaymentCommandDto | null) => {
+      if (!result) {
+        return;
+      }
+
+      if (result.isOrderPaid) {
+        this.toaster.success(this.translate.instant('POS.PAYMENT.SUCCESS_PAID', {
+          change: formatNumber(result.changeAmount, this.locale, '1.2-2'),
+        }));
+        this.router.navigate(['/pos/floor-plan']);
+        return;
+      }
+
+      this.toaster.success(this.translate.instant('POS.PAYMENT.SUCCESS_PARTIAL', {
+        remaining: formatNumber(result.remainingAmount, this.locale, '1.2-2'),
+      }));
+      this.reloadOrder();
+    });
   }
 
   get newItemsCount(): number {
